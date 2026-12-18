@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Site Estimate">
+<title>Façade Site Estimate</title>
+<style>
+:root{--bg:#f5f7f8;--card:#fff;--line:#e2e8ec;--tx:#1f2a33;--mut:#64737f;--ac:#2e7d8c;--acl:#e6f2f4;--wn:#b45309;--wnl:#fff6e5;--ok:#2f7d4f;--okl:#e8f5ec;--rd:#b42318;--rdl:#fdecea;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#e3f2f5,#f5f7f8 320px) no-repeat,var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 30px}
+.hero{padding:6px 2px 12px}
+.hero h1{font-size:1.45rem;margin:0 0 2px;color:#14515c}
+.sub{color:var(--mut);margin:0;font-size:.93rem}
+.ref{font-size:.8rem;color:var(--mut);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(30,80,90,.07)}
+.card h2{font-size:1.08rem;margin:0 0 10px;color:#14515c;display:flex;gap:8px;align-items:center}
+.num{background:var(--ac);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:.8rem;flex:none}
+label{display:block;font-weight:600;font-size:.88rem;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfd8de;border-radius:10px;background:#fff;color:var(--tx);min-height:46px}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.hint{font-size:.82rem;color:var(--mut);margin-top:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:64px;min-height:44px;padding:8px;border:1px solid #cfd8de;background:#fff;border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--tx)}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.row{border:1px solid var(--line);border-left:5px solid #53aebd;border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fbfdfd}
+.row .rh{display:flex;justify-content:space-between;align-items:center}
+.lnk{background:none;border:0;color:var(--rd);font:inherit;font-size:.85rem;cursor:pointer;padding:6px}
+.btn{width:100%;min-height:48px;padding:12px;border-radius:12px;border:1px dashed var(--ac);background:var(--acl);color:var(--ac);font:inherit;font-weight:600;cursor:pointer}
+.btn.solid{border:0;background:var(--ac);color:#fff}
+.btn.plain{border:1px solid #cfd8de;background:#fff;color:var(--tx);font-weight:500}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts .btn.solid{grid-column:1/-1}
+.out{background:var(--acl);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.92rem}
+.msg{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.88rem}
+.warn{background:var(--wnl);color:var(--wn)}.bad{background:var(--rdl);color:var(--rd)}.good{background:var(--okl);color:var(--ok)}.info{background:#eef3f6;color:#44525c}
+.big{background:linear-gradient(135deg,#2e7d8c,#4fa9b8);color:#fff;border-radius:16px;padding:18px 14px;text-align:center}
+.big .d{font-size:2.4rem;font-weight:700;line-height:1.1}
+.big .p{font-size:1.5rem;font-weight:700;margin-top:6px}
+.big .l{opacity:.9;font-size:.9rem}
+.yn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.yn span{font-size:.92rem}
+.yn .seg{flex:none}.yn .seg button{min-width:54px;font-size:.82rem;padding:6px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs div{position:relative}
+.thumbs img{width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--rd);color:#fff;cursor:pointer}
+.dr{padding:10px 0;border-bottom:1px solid var(--line)}
+.drh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
+.act{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.act label{margin:0;font-weight:500;font-size:.76rem;color:var(--mut)}
+.act input,.act select{min-height:38px;padding:6px 8px;font-size:.88rem}
+@media (max-width:600px){.act{grid-template-columns:1fr 1fr}}
+@media (min-width:960px){
+  .wrap{max-width:1320px}
+  .dash{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:16px;align-items:start}
+  .right{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  .right .bld{margin:0 0 14px;background:#fff}
+  #fb{display:none!important}
+  body{padding-bottom:20px}
+}
+details summary{cursor:pointer;color:var(--ac);font-weight:600;padding:4px 0}
+#adv{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#adv label{font-weight:500;font-size:.8rem}
+#fb{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(30,80,90,.08);font-size:.88rem}
+#fb[hidden]{display:none}
+#fb b{color:var(--ac)}
+#fb button{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+[hidden]{display:none!important}
+.bld{margin-top:10px;background:linear-gradient(#eaf5f8,#fff);border:1px solid var(--line);border-radius:14px;padding:8px}
+.bld svg{display:block;width:100%;height:auto;max-height:360px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--mut);padding:4px 4px 0}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Façade Site Estimate</h1>
+    <p class="sub">Rough working days and price for a rope-access façade clean. Fill it in on site, then send it to the coordinator.</p>
+    <div class="ref">Ref <b id="ref"></b></div>
+  </header>
+
+  <div class="dash"><div class="left">
+
+  <section class="card">
+    <h2><span class="num">1</span> Job</h2>
+    <label for="proj" style="margin-top:0">Building name</label>
+    <input id="proj" type="text" placeholder="e.g. Menara ABC">
+    <label for="loc">Town / area</label>
+    <input id="loc" type="text" placeholder="e.g. Mont Kiara">
+    <div class="g2">
+      <div><label for="cname">Client contact</label><input id="cname" type="text" placeholder="Name"></div>
+      <div><label for="cphone">Contact phone</label><input id="cphone" type="tel" inputmode="tel" placeholder="012-…"></div>
+    </div>
+    <label for="staff">Your name</label>
+    <input id="staff" type="text" placeholder="Remembered on this phone">
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span> Building size</h2>
+    <div class="seg" data-k="mode"><button data-v="measure">Measure it</button><button data-v="known">I know the area</button></div>
+    <div id="m-measure">
+      <div class="g2">
+        <div><label for="towers">Towers / blocks</label><input id="towers" type="number" inputmode="numeric" min="1" value="1"></div>
+        <div><label for="floors">Floors</label><input id="floors" type="number" inputmode="numeric" min="1" placeholder="e.g. 32"></div>
+      </div>
+      <label>Floor height</label>
+      <div class="seg" data-k="fh"><button data-v="3.0">3.0 m<br><small>Condo</small></button><button data-v="3.3">3.3 m<br><small>Hotel</small></button><button data-v="3.6">3.6 m<br><small>Office</small></button><button data-v="4.0">4.0 m<br><small>Podium</small></button><button data-v="other">Other</button></div>
+      <input id="fhOther" type="number" inputmode="decimal" placeholder="Floor height in m" style="margin-top:6px" hidden>
+      <div class="g2">
+        <div><label for="w">Width (m)</label><input id="w" type="number" inputmode="decimal" min="0" placeholder="one tower"></div>
+        <div><label for="d">Depth (m)</label><input id="d" type="number" inputmode="decimal" min="0" placeholder="one tower"></div>
+      </div>
+      <div class="hint">No drawings? Open Google Maps, long-press the building's corner, choose <b>Measure distance</b>, and trace one side. <a id="maps" target="_blank" rel="noopener" href="https://www.google.com/maps">Open Google Maps</a></div>
+      <label for="ded">Not to be cleaned (%)</label>
+      <input id="ded" type="number" inputmode="numeric" min="0" max="90" value="0">
+      <div class="hint">Podium walls, blank side walls or areas out of scope.</div>
+    </div>
+    <div id="m-known" hidden>
+      <label for="karea">Façade area</label>
+      <div style="display:flex;gap:8px"><input id="karea" type="number" inputmode="decimal" min="0" placeholder="From BQ or client"><div class="seg" data-k="unit" style="flex:none;flex-wrap:nowrap"><button data-v="sqm">sqm</button><button data-v="sqft">sqft</button></div></div>
+    </div>
+    <div class="out" id="areaOut"></div>
+    <div class="bld" id="bld" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span> What surfaces?</h2>
+    <div id="rows"></div>
+    <button class="btn" id="addRow">+ Add another surface</button>
+    <div id="pctMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span> Cleaning level</h2>
+    <div class="seg" data-k="level"><button data-v="detailed">Detailed</button><button data-v="standard">Standard</button><button data-v="budget">Budget</button></div>
+    <div class="hint" id="levelHint"></div>
+    <label for="budget">Client's budget, RM (optional)</label>
+    <input id="budget" type="number" inputmode="numeric" min="0" placeholder="e.g. 50000">
+    <div id="fit"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span> Site checklist</h2>
+    <div id="checks"></div>
+    <label for="hours">Allowed working hours</label>
+    <input id="hours" type="text" placeholder="e.g. 8am–6pm, no Sundays">
+    <label for="notes">Notes for coordinator</label>
+    <textarea id="notes" placeholder="Access, parking, client concerns…"></textarea>
+    <label for="photos">Site photos</label>
+    <input id="photos" type="file" accept="image/*" multiple>
+    <div class="hint">Façade, roof anchors, ground level. Photos are sent with the estimate but not kept in saved drafts.</div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+  </div>
+
+  <aside class="right"><div id="bldSlot"></div>
+
+  <section class="card" id="res">
+    <h2>Estimate</h2>
+    <div id="result"></div>
+    <div class="acts">
+      <button class="btn solid" id="send">Send to coordinator</button>
+      <button class="btn plain" id="save">Save draft</button>
+      <button class="btn plain" id="new">New estimate</button>
+    </div>
+    <div class="hint" id="actMsg"></div>
+  </section>
+  </aside></div>
+
+  <section class="card">
+    <h2>Saved estimates</h2>
+    <div class="hint">Every estimate you send is saved here. After the job, fill in the outcome and actual figures, then export the list. Upload the file to Claude to recalibrate the speeds and rates.</div>
+    <button class="btn plain" id="export" style="margin-top:10px">Export all to Excel (CSV)</button>
+    <div class="hint" id="dcount"></div>
+    <div id="drafts"></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Coordinator settings (rates and speeds)</summary>
+      <div class="hint">Changes here apply on this phone until the page is reloaded. To change them for everyone, update the numbers in the file.</div>
+      <div id="adv"></div>
+    </details>
+  </section>
+</div>
+
+<div id="fb" hidden><span id="fbt"></span><button id="fbs">Send</button></div>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+var SURF = { glass: 'Glass curtain wall', panel: 'Aluminium / ACP panel', mixed: 'Mixed glass + panel', concrete: 'Concrete / painted wall', louvers: 'Louvers / fins' };
+var LEVEL = {
+  detailed: ['Detailed', 'Extra passes, frames and edges by hand. Slower, best finish.'],
+  standard: ['Standard', 'Normal finish. Speeds based on completed jobs.'],
+  budget:   ['Budget', 'One faster pass. The finish must still be acceptable to the client, so agree the standard in writing.']
+};
+var CHECKS = [['anchors', 'Roof anchor points available'], ['bmu', 'Gondola / BMU on roof'], ['weekend', 'Weekend work allowed'], ['traffic', 'Barricade / traffic control at ground']];
+
+// All rates in one place. Speeds: sqm cleaned per abseiler per productive hour, normal condition.
+var CFG = {
+  sp_glass: 18.5, sp_panel: 40, sp_mixed: 39.44, sp_concrete: 27.8, sp_louvers: 18.6,
+  severe: 0.81, lv_detailed: 0.8, lv_standard: 1, lv_budget: 1.25,
+  shift: 6, rig: 1, hf: 0.83, ab: 3, he: 1,
+  salAb: 109, rope: 33, meal: 20, salHe: 109, mgmt: 433, transport: 26, other: 81,
+  insYr: 1300, tools: 500, chem: 0.30, margin: 21, range: 15
+};
+var ADV = [
+  ['sp_glass', 'Speed: glass (sqm/abseiler/hr)'], ['sp_panel', 'Speed: ACP panel'], ['sp_mixed', 'Speed: mixed'], ['sp_concrete', 'Speed: concrete'], ['sp_louvers', 'Speed: louvers'],
+  ['severe', 'Severe condition factor'], ['lv_detailed', 'Detailed level factor'], ['lv_budget', 'Budget level factor'],
+  ['shift', 'Shift hours / day'], ['rig', 'Rigging hours / day'], ['hf', 'Human factor (0–1)'],
+  ['ab', 'Abseilers'], ['he', 'Helpers'],
+  ['salAb', 'Abseiler salary RM/day'], ['rope', 'Rope access RM/abseiler/day'], ['meal', 'Meal RM/worker/day'], ['salHe', 'Helper salary RM/day'],
+  ['mgmt', 'Management + supervisor RM/day'], ['transport', 'Transport RM/day'], ['other', 'Other RM/day'],
+  ['insYr', 'Insurance RM/year'], ['tools', 'Tools RM/job'], ['chem', 'Chemicals RM/sqm'],
+  ['margin', 'Margin % on price'], ['range', 'Upper range % on days']
+];
+var FIELDS = ['proj', 'loc', 'cname', 'cphone', 'towers', 'floors', 'fhOther', 'w', 'd', 'ded', 'karea', 'budget', 'hours', 'notes'];
+
+var S, rows, photos = [], ref, R = null;
+
+function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+function rm(n) { return 'RM ' + Math.round(n).toLocaleString('en-MY'); }
+function r500(n) { return Math.round(n / 500) * 500; }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return true; } catch (e) { return v === undefined ? null : false; } }
+
+function fresh() {
+  S = { mode: 'measure', fh: '', unit: 'sqm', level: 'standard', anchors: '', bmu: '', weekend: '', traffic: '' };
+  rows = [{ s: 'glass', p: 100, c: 'normal' }];
+  var t = new Date();
+  ref = 'SE-' + String(t.getFullYear()).slice(2) + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
+}
+
+// ---------- building area ----------
+function area() {
+  if (S.mode === 'known') return num('karea') * (S.unit === 'sqft' ? 0.092903 : 1);
+  var fh = S.fh === 'other' ? num('fhOther') : parseFloat(S.fh) || 0;
+  var t = Math.max(1, num('towers')), f = num('floors'), w = num('w'), d = num('d');
+  if (!(f && fh && w && d)) return 0;
+  return 2 * (w + d) * f * fh * t * (1 - Math.min(90, num('ded')) / 100);
+}
+function areaText(a) {
+  if (S.mode === 'known') return a > 0 ? 'Façade area: <b>' + Math.round(a).toLocaleString('en-MY') + ' sqm</b>' : 'Enter the area.';
+  if (a > 0) return 'Façade area: <b>' + Math.round(a).toLocaleString('en-MY') + ' sqm</b> (all four sides' + (num('towers') > 1 ? ', ' + num('towers') + ' towers' : '') + ')';
+  return !S.fh ? 'Choose a floor height.' : 'Enter floors, width and depth.';
+}
+
+// ---------- building drawing (angled, true proportions) ----------
+var COL = { glass: '#8fd0e6', panel: '#c3cbd1', mixed: '#a8c9d4', concrete: '#dccfbd', louvers: '#a9bba3' };
+function drawBuilding() {
+  var box = $('bld');
+  var fh = S.fh === 'other' ? num('fhOther') : parseFloat(S.fh) || 0;
+  var T = Math.max(1, Math.min(6, Math.round(num('towers')))), F = Math.round(num('floors')), W = num('w'), D = num('d');
+  if (S.mode !== 'measure' || !(F > 0 && fh > 0 && W > 0 && D > 0)) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  var H = F * fh, gap = Math.max(W, D) * 0.4, c = Math.cos(Math.PI / 6);
+  var P = function (x, y, z) { return [(x - y) * c, (x + y) * 0.5 - z]; };
+  var poly = function (pts, fill, extra) { return '<polygon points="' + pts.map(function (q) { var r = P(q[0], q[1], q[2]); return r[0].toFixed(2) + ',' + r[1].toFixed(2); }).join(' ') + '" fill="' + fill + '"' + (extra || '') + '/>'; };
+  var line = function (a, b, extra) { var p1 = P(a[0], a[1], a[2]), p2 = P(b[0], b[1], b[2]); return '<line x1="' + p1[0].toFixed(2) + '" y1="' + p1[1].toFixed(2) + '" x2="' + p2[0].toFixed(2) + '" y2="' + p2[1].toFixed(2) + '"' + extra + '/>'; };
+  var tot = rows.reduce(function (a, r) { return a + r.p; }, 0) || 1;
+  var fs = Math.max(W * T + gap * (T - 1), D, H) * 0.04;
+  var stroke = ' stroke="#4b6470" stroke-width="1" vector-effect="non-scaling-stroke"';
+  var thin = ' stroke="#4b6470" stroke-opacity=".25" stroke-width=".6" vector-effect="non-scaling-stroke"';
+  var step = F > 60 ? 5 : 1, g = '';
+
+  // face: 'L' is the front-left wall (y = D), 'R' is the front-right wall (x = x0 + W)
+  function face(x0, side) {
+    var q = function (za, zb) { return side === 'L' ? [[x0, D, za], [x0 + W, D, za], [x0 + W, D, zb], [x0, D, zb]] : [[x0 + W, 0, za], [x0 + W, D, za], [x0 + W, D, zb], [x0 + W, 0, zb]]; };
+    var out = '', zTop = H;
+    rows.forEach(function (r) {
+      var z1 = Math.max(0, zTop - H * r.p / tot);
+      out += poly(q(z1, zTop), COL[r.s]);
+      if (r.c === 'severe') out += poly(q(z1, zTop), 'url(#stain)');
+      zTop = z1;
+    });
+    for (var k = step; k < F; k += step) {
+      var z = k * fh;
+      out += side === 'L' ? line([x0, D, z], [x0 + W, D, z], thin) : line([x0 + W, 0, z], [x0 + W, D, z], thin);
+    }
+    if (side === 'R') out += poly(q(0, H), '#000', ' fill-opacity=".13"');
+    return out + poly(q(0, H), 'none', stroke);
+  }
+  for (var i = 0; i < T; i++) {
+    var x0 = i * (W + gap);
+    g += face(x0, 'L') + face(x0, 'R') + poly([[x0, 0, H], [x0 + W, 0, H], [x0 + W, D, H], [x0, D, H]], '#f1f5f7', stroke);
+  }
+  // abseilers on the first tower's front wall
+  for (var a = 0; a < CFG.ab; a++) {
+    var x = W * (a + 1) / (CFG.ab + 1), zp = H * (0.75 - 0.2 * (a % 3)), top = P(x, D, H), man = P(x, D, zp);
+    g += '<line x1="' + top[0] + '" y1="' + top[1] + '" x2="' + man[0] + '" y2="' + man[1] + '" stroke="#3b4a52" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    g += '<rect x="' + (man[0] - fs * 0.18) + '" y="' + man[1] + '" width="' + fs * 0.36 + '" height="' + fs * 0.55 + '" rx="' + fs * 0.1 + '" fill="#e8743b"/>';
+    g += '<circle cx="' + man[0] + '" cy="' + man[1] + '" r="' + fs * 0.2 + '" fill="#f5b041"/>';
+  }
+  // labels
+  var lw = P(W / 2, D, 0), ld = P(T > 1 ? (T - 1) * (W + gap) + W : W, D / 2, 0), lh = P(0, D, H / 2);
+  var txt = function (pt, dx, dy, anchor, t) { return '<text x="' + (pt[0] + dx) + '" y="' + (pt[1] + dy) + '" font-size="' + fs + '" text-anchor="' + anchor + '" fill="#14515c" font-family="system-ui,sans-serif">' + t + '</text>'; };
+  g += txt(lw, -fs * 0.4, fs * 1.6, 'middle', W + ' m');
+  g += txt(ld, fs * 0.6, fs * 1.6, 'start', D + ' m');
+  g += txt(lh, -fs * 0.6, 0, 'end', F + ' fl');
+  g += txt(lh, -fs * 0.6, fs * 1.2, 'end', Math.round(H) + ' m');
+
+  // fit the view to the drawing
+  var xs = [], ys = [];
+  for (var j = 0; j < T; j++) { var b0 = j * (W + gap); [[b0, 0, 0], [b0 + W, 0, 0], [b0, D, 0], [b0 + W, D, 0], [b0, 0, H], [b0 + W, 0, H], [b0, D, H], [b0 + W, D, H]].forEach(function (q) { var r = P(q[0], q[1], q[2]); xs.push(r[0]); ys.push(r[1]); }); }
+  var pad = fs * 1.2, minX = Math.min.apply(null, xs) - fs * 5, maxX = Math.max.apply(null, xs) + fs * 4, minY = Math.min.apply(null, ys) - pad, maxY = Math.max.apply(null, ys) + fs * 2.4;
+  box.innerHTML = '<svg viewBox="' + [minX, minY, maxX - minX, maxY - minY].map(function (v) { return v.toFixed(1); }).join(' ') + '" role="img" aria-label="Drawing: ' + T + ' tower(s), ' + F + ' floors, ' + W + ' by ' + D + ' m">' +
+    '<defs><pattern id="stain" width="' + fs * 0.7 + '" height="' + fs * 0.7 + '" patternUnits="userSpaceOnUse"><circle cx="' + fs * 0.2 + '" cy="' + fs * 0.2 + '" r="' + fs * 0.09 + '" fill="#6b4f2a" fill-opacity=".55"/></pattern></defs>' + g + '</svg>' +
+    '<div class="lg">' + rows.map(function (r) { return '<span><i style="background:' + COL[r.s] + '"></i>' + SURF[r.s] + ' ' + r.p + '%' + (r.c === 'severe' ? ' (severe, dotted)' : '') + '</span>'; }).join('') +
+    (num('towers') > 6 ? '<span>Showing 6 of ' + num('towers') + ' towers</span>' : '') + '</div>';
+}
+
+// ---------- the estimate ----------
+function core(level, a) {
+  var hrs = 0;
+  rows.forEach(function (r) {
+    var sqm = a * r.p / 100;
+    hrs += sqm / (CFG['sp_' + r.s] * (r.c === 'severe' ? CFG.severe : 1) * CFG['lv_' + level]);
+  });
+  var perDay = CFG.ab * (CFG.shift - CFG.rig) * CFG.hf;
+  var days = Math.max(1, Math.ceil(hrs / perDay - 1e-9));
+  var daysHi = Math.ceil(days * (1 + CFG.range / 100));
+  var daily = CFG.ab * (CFG.salAb + CFG.rope + CFG.meal) + CFG.he * (CFG.salHe + CFG.meal) + CFG.mgmt + CFG.transport + CFG.other + CFG.insYr / 360;
+  var cost = function (dd) { return dd * daily + CFG.tools + CFG.chem * a; };
+  var price = function (dd) { return cost(dd) / (1 - CFG.margin / 100); };
+  return { days: days, daysHi: daysHi, lo: r500(price(days)), hi: r500(price(daysHi)), cost: cost(days) };
+}
+
+function calc() {
+  var a = area();
+  $('areaOut').innerHTML = areaText(a);
+  drawBuilding();
+  var tot = rows.reduce(function (s, r) { return s + r.p; }, 0);
+  $('pctMsg').innerHTML = tot === 100 ? '' : '<div class="msg warn">Surfaces must add up to 100%. Now ' + tot + '%.</div>';
+  $('levelHint').textContent = LEVEL[S.level][1];
+
+  R = null;
+  if (a <= 0 || tot !== 100) {
+    $('result').innerHTML = '<div class="msg info">' + (a <= 0 ? 'Fill in the building size in step 2 to see the estimate.' : 'Fix the surface percentages in step 3.') + '</div>';
+    $('fit').innerHTML = ''; $('fb').hidden = true; return;
+  }
+  R = core(S.level, a); R.area = a;
+  $('result').innerHTML =
+    '<div class="big"><div class="d">' + R.days + '–' + R.daysHi + ' days</div><div class="l">estimated working days</div>' +
+    '<div class="p">' + rm(R.lo) + ' – ' + rm(R.hi).replace('RM ', '') + '</div><div class="l">indicative price before SST · ' + LEVEL[S.level][0] + '</div>' +
+    '<div class="l" style="margin-top:6px">' + Math.round(a).toLocaleString('en-MY') + ' sqm · ' + CFG.ab + ' abseilers + ' + CFG.he + ' helper + supervisor</div></div>' +
+    '<div class="msg warn">Site estimate only. The coordinator confirms the quotation after HSE and site review.</div>';
+
+  var b = num('budget'), fit = '';
+  if (b > 0) {
+    // A level "fits" only when the top of its range is within budget.
+    var fits = Object.keys(LEVEL).filter(function (k) { return core(k, a).hi <= b; });
+    if (fits.indexOf(S.level) >= 0) fit = '<div class="msg good">Fits the budget at ' + LEVEL[S.level][0] + ' level.</div>';
+    else if (R.lo <= b) fit = '<div class="msg warn">Tight: the budget sits inside the ' + LEVEL[S.level][0] + ' range. Only works if the job runs at the fast end.</div>';
+    else if (fits.length) fit = '<div class="msg warn">Over budget at ' + LEVEL[S.level][0] + '. Would fit at: ' + fits.map(function (k) { return LEVEL[k][0] + ' (from ' + rm(core(k, a).lo) + ')'; }).join(', ') + '.</div>';
+    else fit = '<div class="msg bad">Below even the Budget level (from ' + rm(core('budget', a).lo) + '). Coordinator to review scope.</div>';
+  }
+  $('fit').innerHTML = fit;
+  $('fbt').innerHTML = '<b>' + R.days + '–' + R.daysHi + ' days</b> · ' + rm(R.lo) + '–' + Math.round(R.hi / 1000) + 'k';
+  $('fb').hidden = false;
+}
+
+// ---------- drawing ----------
+function drawRows() {
+  $('rows').innerHTML = rows.map(function (r, i) {
+    return '<div class="row" data-i="' + i + '"><div class="rh"><b>Surface ' + (i + 1) + '</b>' + (rows.length > 1 ? '<button class="lnk" data-a="rm">Remove</button>' : '') + '</div>' +
+      '<select data-f="s" aria-label="Surface type">' + Object.keys(SURF).map(function (k) { return '<option value="' + k + '"' + (r.s === k ? ' selected' : '') + '>' + SURF[k] + '</option>'; }).join('') + '</select>' +
+      '<div class="g2" style="align-items:end"><div><label>% of façade</label><input type="number" inputmode="numeric" min="0" max="100" data-f="p" value="' + r.p + '"></div>' +
+      '<div><label>Condition</label><div class="seg"><button data-a="c" data-v="normal"' + (r.c === 'normal' ? ' class="on"' : '') + '>Normal</button><button data-a="c" data-v="severe"' + (r.c === 'severe' ? ' class="on"' : '') + '>Severe</button></div></div></div>' +
+      '<div class="hint">' + (r.c === 'severe' ? 'Heavy staining, bird droppings, mould, long neglected.' : 'Usual dust and light to moderate staining.') + '</div></div>';
+  }).join('');
+}
+function drawChecks() {
+  $('checks').innerHTML = CHECKS.map(function (c) {
+    return '<div class="yn"><span>' + c[1] + '</span><div class="seg" data-k="' + c[0] + '"><button data-v="Yes">Yes</button><button data-v="No">No</button><button data-v="Not sure">?</button></div></div>';
+  }).join('');
+}
+function syncSegs() {
+  document.querySelectorAll('.seg[data-k]').forEach(function (g) {
+    g.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === S[g.dataset.k]); });
+  });
+  $('m-measure').hidden = S.mode !== 'measure';
+  $('m-known').hidden = S.mode !== 'known';
+  $('fhOther').hidden = S.fh !== 'other';
+}
+function drawAdv() {
+  $('adv').innerHTML = ADV.map(function (x) { return '<div><label for="cfg_' + x[0] + '">' + x[1] + '</label><input id="cfg_' + x[0] + '" data-cfg="' + x[0] + '" type="number" inputmode="decimal" value="' + CFG[x[0]] + '"></div>'; }).join('');
+}
+function drawThumbs() {
+  $('thumbs').innerHTML = '';
+  photos.forEach(function (f, i) {
+    var d = document.createElement('div'), im = document.createElement('img'), x = document.createElement('button');
+    im.src = URL.createObjectURL(f); im.alt = 'Site photo ' + (i + 1);
+    x.textContent = '×'; x.setAttribute('aria-label', 'Remove photo'); x.onclick = function () { photos.splice(i, 1); drawThumbs(); };
+    d.appendChild(im); d.appendChild(x); $('thumbs').appendChild(d);
+  });
+}
+function updMaps() {
+  var q = ($('proj').value + ' ' + $('loc').value).trim();
+  $('maps').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q || 'Kuala Lumpur');
+}
+
+// ---------- events ----------
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.seg[data-k] button');
+  if (b) { S[b.parentNode.dataset.k] = b.dataset.v; syncSegs(); if (S.fh === 'other' && b.dataset.v === 'other') $('fhOther').focus(); calc(); }
+});
+document.addEventListener('input', function (e) {
+  var k = e.target.dataset.cfg;
+  if (k) { var v = parseFloat(e.target.value); if (isFinite(v) && v > 0) CFG[k] = v; }
+  if (e.target.id === 'staff') store('se_staff', e.target.value);
+  if (e.target.id === 'proj' || e.target.id === 'loc') updMaps();
+  if (!e.target.closest('#rows')) calc();
+});
+$('rows').addEventListener('input', function (e) {
+  var r = rows[+e.target.closest('.row').dataset.i];
+  if (e.target.dataset.f === 's') r.s = e.target.value;
+  if (e.target.dataset.f === 'p') r.p = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+  calc();
+});
+$('rows').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var i = +b.closest('.row').dataset.i;
+  if (b.dataset.a === 'rm') rows.splice(i, 1);
+  if (b.dataset.a === 'c') rows[i].c = b.dataset.v;
+  drawRows(); calc();
+});
+$('addRow').onclick = function () {
+  var used = rows.reduce(function (s, r) { return s + r.p; }, 0);
+  rows.push({ s: 'panel', p: Math.max(0, 100 - used), c: 'normal' }); drawRows(); calc();
+};
+
+// Photos are shrunk to ~1600px so WhatsApp sends them quickly.
+$('photos').addEventListener('change', async function () {
+  var list = Array.prototype.slice.call(this.files); this.value = '';
+  for (var i = 0; i < list.length && photos.length < 10; i++) photos.push(await shrink(list[i]));
+  drawThumbs();
+});
+function shrink(f) {
+  return new Promise(function (res) {
+    var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(function (b) { res(b ? new File([b], ref + '-' + (photos.length + 1) + '.jpg', { type: 'image/jpeg' }) : f); }, 'image/jpeg', 0.8);
+    };
+    im.onerror = function () { URL.revokeObjectURL(u); res(f); };
+    im.src = u;
+  });
+}
+
+// ---------- send ----------
+function summary() {
+  var v = function (id) { return $(id).value.trim(); };
+  var L = [];
+  L.push('SITE ESTIMATE – ' + (v('proj') || 'Unnamed building') + (v('loc') ? ', ' + v('loc') : ''));
+  L.push('Ref ' + ref + ' · ' + new Date().toLocaleDateString('en-MY') + (v('staff') ? ' · by ' + v('staff') : ''));
+  if (R) {
+    var size = S.mode === 'known' ? 'given (BQ/client)' : Math.max(1, num('towers')) + ' tower(s) · ' + num('floors') + ' floors · ' + (S.fh === 'other' ? num('fhOther') : S.fh) + ' m · ' + num('w') + ' × ' + num('d') + ' m' + (num('ded') ? ' · less ' + num('ded') + '%' : '');
+    L.push('Area: ' + Math.round(R.area).toLocaleString('en-MY') + ' sqm (' + size + ')');
+    L.push('Surfaces: ' + rows.map(function (r) { return SURF[r.s] + ' ' + r.p + '% (' + (r.c === 'severe' ? 'Severe' : 'Normal') + ')'; }).join(', '));
+    L.push('Level: ' + LEVEL[S.level][0]);
+    L.push('Est. ' + R.days + '–' + R.daysHi + ' working days · ' + CFG.ab + ' abseilers + ' + CFG.he + ' helper + supervisor');
+    L.push('Indicative price: ' + rm(R.lo) + ' – ' + rm(R.hi) + ' (before SST)');
+  } else L.push('Estimate incomplete: size or surfaces missing.');
+  if (num('budget')) L.push('Client budget: ' + rm(num('budget')));
+  var ck = CHECKS.filter(function (c) { return S[c[0]]; }).map(function (c) { return c[1] + ': ' + S[c[0]]; });
+  if (ck.length) L.push(ck.join(' · '));
+  if (v('hours')) L.push('Working hours: ' + v('hours'));
+  if (v('cname') || v('cphone')) L.push('Contact: ' + [v('cname'), v('cphone')].filter(Boolean).join(' '));
+  if (v('notes')) L.push('Notes: ' + v('notes'));
+  if (photos.length) L.push('Photos: ' + photos.length + ' attached');
+  return L.join('\n');
+}
+async function send() {
+  saveDraft();
+  var text = summary(), m = $('actMsg');
+  try { await navigator.clipboard.writeText(text); } catch (e) {}
+  try {
+    if (photos.length && navigator.canShare && navigator.canShare({ files: photos })) {
+      await navigator.share({ title: 'Site estimate ' + ref, text: text, files: photos });
+      m.textContent = 'Shared. The summary is also copied: paste it into the chat if WhatsApp only sent the photos.';
+    } else if (navigator.share) {
+      await navigator.share({ title: 'Site estimate ' + ref, text: text });
+      m.textContent = photos.length ? 'Summary shared. This phone can\'t attach photos from here, so send them separately in the same chat.' : 'Shared.';
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      m.textContent = 'Opening WhatsApp. The summary is also copied.' + (photos.length ? ' Send the photos separately.' : '');
+    }
+  } catch (e) {
+    if (e && e.name !== 'AbortError') m.textContent = 'Could not open sharing. The summary is copied: paste it into WhatsApp.';
+  }
+}
+$('send').onclick = send; $('fbs').onclick = send;
+
+// ---------- saved estimates (this phone only) ----------
+var OUTCOMES = ['Pending', 'Quoted', 'Won', 'Lost'];
+function el(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; return n; }
+function getDrafts() { try { return JSON.parse(store('se_drafts') || '[]'); } catch (e) { return []; } }
+function putDrafts(a) { return store('se_drafts', JSON.stringify(a.slice(0, 300))); }
+function saveDraft() {
+  var f = {}; FIELDS.forEach(function (id) { f[id] = $(id).value; });
+  var a = getDrafts(), old = a.filter(function (x) { return x.ref === ref; })[0] || {};
+  a = a.filter(function (x) { return x.ref !== ref; });
+  a.unshift({ ref: ref, t: old.t || Date.now(), staff: $('staff').value, f: f, S: S, rows: rows,
+    out: R ? { area: Math.round(R.area), days: R.days, daysHi: R.daysHi, lo: R.lo, hi: R.hi, cost: Math.round(R.cost) } : null,
+    cfg: Object.assign({}, CFG), act: old.act || { outcome: 'Pending', po: '', days: '', cost: '' } });
+  var ok = putDrafts(a); drawDrafts(); return ok;
+}
+function drawDrafts() {
+  var a = getDrafts(), box = $('drafts'); box.innerHTML = '';
+  $('dcount').textContent = a.length ? a.length + ' saved on this device. Export regularly: clearing the browser\'s data deletes them.' : '';
+  if (!a.length) { box.innerHTML = '<div class="hint">Nothing saved yet.</div>'; return; }
+  a.forEach(function (x, i) {
+    x.act = x.act || { outcome: 'Pending', po: '', days: '', cost: '' };
+    var row = el('div', 'dr'), head = el('div', 'drh'), t = el('div'), bt = el('div');
+    t.textContent = (x.f.proj || 'Unnamed') + ' · ' + x.ref + ' · ' + new Date(x.t).toLocaleDateString('en-MY') +
+      (x.out ? ' · ' + x.out.days + '–' + x.out.daysHi + ' days · ' + rm(x.out.lo) + '–' + Math.round(x.out.hi / 1000) + 'k' : '');
+    var o = el('button', 'lnk'); o.style.color = 'var(--ac)'; o.textContent = 'Open'; o.onclick = function () { load(x); };
+    var d = el('button', 'lnk'); d.textContent = 'Delete'; d.onclick = function () { if (confirm('Delete this estimate?')) { a.splice(i, 1); putDrafts(a); drawDrafts(); } };
+    bt.append(o, d); head.append(t, bt); row.append(head);
+    var g = el('div', 'act'), sel = el('select');
+    OUTCOMES.forEach(function (v) { var op = el('option'); op.textContent = v; sel.append(op); });
+    sel.value = x.act.outcome; sel.dataset.k = 'outcome';
+    var fld = function (lbl, node) { var w = el('label'); w.textContent = lbl; w.append(node); return w; };
+    var inp = function (k) { var n = el('input'); n.type = 'number'; n.inputMode = 'decimal'; n.min = '0'; n.value = x.act[k] || ''; n.dataset.k = k; return n; };
+    g.append(fld('Outcome', sel), fld('PO value RM', inp('po')), fld('Actual days', inp('days')), fld('Actual cost RM', inp('cost')));
+    g.addEventListener('change', function (e) { x.act[e.target.dataset.k] = e.target.value; putDrafts(a); });
+    row.append(g); box.append(row);
+  });
+}
+$('save').onclick = function () { $('actMsg').textContent = saveDraft() ? 'Saved on this device.' : 'Could not save on this device (private browsing?).'; };
+
+function csvCell(v) { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function toCSV(a) {
+  var H = ['ref', 'date', 'staff', 'building', 'location', 'contact', 'phone', 'size_mode', 'towers', 'floors', 'floor_h_m', 'width_m', 'depth_m', 'not_cleaned_pct', 'area_sqm',
+    'surfaces', 'level', 'abseilers', 'helpers', 'est_days_low', 'est_days_high', 'est_cost_rm', 'price_low_rm', 'price_high_rm', 'client_budget_rm',
+    'roof_anchors', 'gondola_bmu', 'weekend_work', 'traffic_control', 'working_hours', 'notes', 'outcome', 'po_value_rm', 'actual_days', 'actual_cost_rm',
+    'speeds_glass_panel_mixed_concrete_louvers', 'level_factors_detailed_budget', 'severe_factor', 'margin_pct'];
+  return [H.join(',')].concat(a.map(function (x) {
+    var f = x.f, s = x.S, o = x.out || {}, c = x.cfg || {}, k = x.act || {};
+    return [x.ref, new Date(x.t).toISOString().slice(0, 10), x.staff, f.proj, f.loc, f.cname, f.cphone, s.mode, f.towers, f.floors, s.fh === 'other' ? f.fhOther : s.fh, f.w, f.d, f.ded, o.area,
+      x.rows.map(function (r) { return r.s + ' ' + r.p + '% ' + r.c; }).join('; '), s.level, c.ab, c.he, o.days, o.daysHi, o.cost, o.lo, o.hi, f.budget,
+      s.anchors, s.bmu, s.weekend, s.traffic, f.hours, f.notes, k.outcome, k.po, k.days, k.cost,
+      [c.sp_glass, c.sp_panel, c.sp_mixed, c.sp_concrete, c.sp_louvers].join('/'), [c.lv_detailed, c.lv_budget].join('/'), c.severe, c.margin].map(csvCell).join(',');
+  })).join('\r\n');
+}
+$('export').onclick = function () {
+  var a = getDrafts(); if (!a.length) { $('dcount').textContent = 'Nothing to export yet.'; return; }
+  var u = URL.createObjectURL(new Blob(['\ufeff' + toCSV(a)], { type: 'text/csv' })), l = el('a');
+  l.href = u; l.download = 'site-estimates-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.append(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+};
+function load(x) {
+  FIELDS.forEach(function (id) { $(id).value = x.f[id] || ''; });
+  S = JSON.parse(JSON.stringify(x.S)); rows = JSON.parse(JSON.stringify(x.rows)); ref = x.ref; photos = [];
+  $('ref').textContent = ref; drawRows(); drawThumbs(); syncSegs(); updMaps(); calc(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('new').onclick = function () {
+  if (!confirm('Start a new estimate? Anything not saved will be cleared.')) return;
+  FIELDS.forEach(function (id) { $(id).value = ''; });
+  $('towers').value = 1; $('ded').value = 0; photos = [];
+  fresh(); $('ref').textContent = ref; drawRows(); drawThumbs(); syncSegs(); updMaps(); calc(); window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// ---------- dashboard: drawing sits in the side panel on wide screens ----------
+var wide = window.matchMedia('(min-width:960px)');
+function placeDrawing() { if (wide.matches) $('bldSlot').appendChild($('bld')); else $('areaOut').after($('bld')); }
+if (wide.addEventListener) wide.addEventListener('change', placeDrawing);
+
+// ---------- start ----------
+fresh();
+$('ref').textContent = ref;
+$('staff').value = store('se_staff') || '';
+drawRows(); drawChecks(); drawAdv(); drawDrafts(); syncSegs(); updMaps(); placeDrawing(); calc();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
