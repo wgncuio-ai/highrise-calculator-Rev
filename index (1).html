@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d8c">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Site Estimate">
+<title>Façade Site Estimate</title>
+<style>
+:root{--bg:#f5f7f8;--bg2:#e3f2f5;--card:#fff;--soft:#fbfdfd;--in:#fff;--inb:#cfd8de;--line:#e2e8ec;--tx:#1f2a33;--mut:#64737f;--hd:#14515c;
+--ac:#2e7d8c;--acl:#e6f2f4;--wn:#b45309;--wnl:#fff6e5;--ok:#2f7d4f;--okl:#e8f5ec;--rd:#b42318;--rdl:#fdecea;--inf:#eef3f6;--inft:#44525c;--bar:rgba(255,255,255,.96);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1417;--bg2:#12252b;--card:#171e22;--soft:#141b1f;--in:#10171a;--inb:#33424a;--line:#2a3439;--tx:#e6edf0;--mut:#93a3ad;--hd:#8fdbe7;
+--ac:#3fa7b8;--acl:#16313a;--wn:#f0b45a;--wnl:#3a2a12;--ok:#5fd08f;--okl:#12301f;--rd:#ff8a80;--rdl:#3b1a18;--inf:#1c262b;--inft:#b5c3cb;--bar:rgba(23,30,34,.96);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--bg2),var(--bg) 320px) no-repeat,var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 30px}
+.hero{padding:6px 2px 10px}
+.hero h1{font-size:1.45rem;margin:0 0 2px;color:var(--hd)}
+.sub{color:var(--mut);margin:0;font-size:.93rem}
+.ref{font-size:.8rem;color:var(--mut);margin-top:6px}
+.tabs{position:sticky;top:0;z-index:25;display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;margin-bottom:6px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{flex:1 0 auto;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;font-size:.92rem;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(30,80,90,.07)}
+.card h2{font-size:1.08rem;margin:0 0 10px;color:var(--hd);display:flex;gap:8px;align-items:center}
+.num{background:var(--ac);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:.8rem;flex:none}
+label{display:block;font-weight:600;font-size:.88rem;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--inb);border-radius:10px;background:var(--in);color:var(--tx);min-height:46px}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.hint{font-size:.82rem;color:var(--mut);margin-top:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:64px;min-height:44px;padding:8px;border:1px solid var(--inb);background:var(--in);border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--tx)}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.row{border:1px solid var(--line);border-left:5px solid #53aebd;border-radius:14px;padding:10px 12px;margin-bottom:10px;background:var(--soft)}
+.row .rh{display:flex;justify-content:space-between;align-items:center}
+.lnk{background:none;border:0;color:var(--rd);font:inherit;font-size:.85rem;cursor:pointer;padding:6px}
+.btn{width:100%;min-height:48px;padding:12px;border-radius:12px;border:1px dashed var(--ac);background:var(--acl);color:var(--ac);font:inherit;font-weight:600;cursor:pointer}
+.btn.solid{border:0;background:var(--ac);color:#fff}
+.btn.plain{border:1px solid var(--inb);background:var(--in);color:var(--tx);font-weight:500}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts .btn.solid{grid-column:1/-1}
+.out{background:var(--acl);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.92rem}
+.msg{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.88rem}
+.warn{background:var(--wnl);color:var(--wn)}.bad{background:var(--rdl);color:var(--rd)}.good{background:var(--okl);color:var(--ok)}.info{background:var(--inf);color:var(--inft)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);min-width:0}
+.tile.wide{grid-column:1/-1}
+.tile.main{background:linear-gradient(135deg,#2e7d8c,#4fa9b8);border:0;color:#fff}
+.tile .tl{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.tile .tv{font-size:1.45rem;font-weight:700;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+.tile .ts{font-size:.8rem;color:var(--mut);margin-top:2px}
+.tile.main .tl,.tile.main .ts{color:rgba(255,255,255,.88)}
+.tile.main .tv{font-size:1.7rem}
+.tile.good{background:var(--okl);border-color:transparent}.tile.good .tv{color:var(--ok)}
+.tile.warn{background:var(--wnl);border-color:transparent}.tile.warn .tv{color:var(--wn)}
+.tile.bad{background:var(--rdl);border-color:transparent}.tile.bad .tv{color:var(--rd)}
+.ovt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media (max-width:700px){.ovt{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right}
+.yn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.yn span{font-size:.92rem}
+.yn .seg{flex:none}.yn .seg button{min-width:54px;font-size:.82rem;padding:6px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs div{position:relative}
+.thumbs img{width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--rd);color:#fff;cursor:pointer}
+.dr{padding:10px 0;border-bottom:1px solid var(--line)}
+.drh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
+.act{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.act label{margin:0;font-weight:500;font-size:.76rem;color:var(--mut)}
+.act input,.act select{min-height:38px;padding:6px 8px;font-size:.88rem}
+@media (max-width:600px){.act{grid-template-columns:1fr 1fr}}
+#adv{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#adv label{font-weight:500;font-size:.8rem}
+@media (min-width:960px){#adv{grid-template-columns:repeat(4,1fr)}}
+#fb{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bar);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(30,80,90,.08);font-size:.88rem}
+#fb b{color:var(--ac)}
+#fb button{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+body:not([data-view=estimate]) #fb{display:none!important}
+[hidden]{display:none!important}
+#qv{position:fixed;inset:0;z-index:100;background:rgba(15,20,23,.75);overflow:auto;-webkit-overflow-scrolling:touch}
+.qbar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px calc(10px + env(safe-area-inset-right,0px)) 10px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.qbar button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--inb);background:var(--in);color:var(--tx);font:inherit;font-size:.9rem;cursor:pointer}
+.qbar button.solid{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.sheet{background:#fff;color:#111;max-width:794px;margin:14px auto 40px;padding:34px 40px;font:12.5px/1.45 Arial,Helvetica,sans-serif;box-shadow:0 6px 30px rgba(0,0,0,.35)}
+.sheet .qh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.sheet .qh img{width:150px;height:auto}
+.sheet .co{text-align:right;font-size:10px;line-height:1.35;color:#222}
+.sheet .co b{font-size:12px}
+.sheet h3{color:#2b5797;font-size:14px;margin:16px 0 4px}
+.sheet table{border-collapse:collapse;width:100%;font-size:12.5px}
+.sheet td{border:1px solid #333;padding:7px 9px;vertical-align:top;color:#111}
+.sheet td:first-child{width:30%}
+.sheet .subj{font-weight:700;text-decoration:underline;margin:14px 0 10px}
+.sheet ol{padding-left:18px;margin:6px 0}
+.sheet li{margin-bottom:3px}
+.sheet .budg{border:1px solid #b45309;background:#fff6e5;color:#7a3a05;padding:7px 9px;margin:10px 0;font-size:12px}
+@media (max-width:600px){.sheet{margin:8px;padding:16px 14px;font-size:11.5px}.sheet .qh img{width:110px}.sheet td:first-child{width:36%}}
+@page{size:A4;margin:12mm}
+@media print{.wrap,#fb,.qbar{display:none!important}#qv{position:static;background:#fff;overflow:visible}.sheet{box-shadow:none;margin:0;max-width:none;padding:0;font-size:11.5px}body{background:#fff;padding:0}}
+.bld{margin-top:10px;background:linear-gradient(var(--acl),var(--card));border:1px solid var(--line);border-radius:14px;padding:8px}
+.bld svg{display:block;width:100%;height:auto;max-height:360px}
+.bld text{fill:var(--hd)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--mut);padding:4px 4px 0}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+@media (min-width:960px){
+  .wrap{max-width:1320px}
+  .tabs button{flex:0 0 auto;min-width:140px}
+  .dash{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:16px;align-items:start}
+  .right{position:sticky;top:70px;max-height:calc(100vh - 82px);overflow:auto}
+  .right .bld{margin:0 0 14px}
+  #fb{display:none!important}
+  body{padding-bottom:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Façade Site Estimate</h1>
+    <p class="sub">Rough working days and price for a rope-access façade clean. Fill it in on site, then send it to the coordinator.</p>
+    <div class="ref">Ref <b id="ref"></b></div>
+  </header>
+
+  <nav class="tabs" id="tabs"><button data-tab="estimate">Estimate</button><button data-tab="saved">Saved <span id="savedN"></span></button><button data-tab="overview">Overview</button><button data-tab="rates">Rates</button></nav>
+
+  <div data-pane="estimate">
+  <div class="dash"><div class="left">
+
+  <section class="card">
+    <h2><span class="num">1</span> Job</h2>
+    <label for="proj" style="margin-top:0">Building name</label>
+    <input id="proj" type="text" placeholder="e.g. Menara ABC">
+    <label for="loc">Town / area</label>
+    <input id="loc" type="text" placeholder="e.g. Mont Kiara">
+    <div class="g2">
+      <div><label for="cname">Client contact</label><input id="cname" type="text" placeholder="Name"></div>
+      <div><label for="cphone">Contact phone</label><input id="cphone" type="tel" inputmode="tel" placeholder="012-…"></div>
+    </div>
+    <label for="cmgmt">Client management / company</label>
+    <input id="cmgmt" type="text" placeholder="e.g. Perbadanan Pengurusan Bersama …">
+    <label for="staff">Your name (shown as Prepared by)</label>
+    <input id="staff" type="text" placeholder="Remembered on this phone">
+    <div class="g2">
+      <div><label for="staffTitle">Your title</label><input id="staffTitle" type="text" placeholder="e.g. Business Development Executive"></div>
+      <div><label for="staffPhone">Your phone</label><input id="staffPhone" type="tel" inputmode="tel" placeholder="Shown on the quote"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span> Building size</h2>
+    <div class="seg" data-k="mode"><button data-v="measure">Measure it</button><button data-v="known">I know the area</button></div>
+    <div id="m-measure">
+      <label>Building type</label>
+      <div class="seg" data-k="btype"><button data-v="condo">Condo</button><button data-v="serviced">Serviced apt</button><button data-v="hotel">Hotel</button><button data-v="office">Office tower</button><button data-v="lowrise">Low-rise / podium</button></div>
+      <div class="hint">Tap a type to fill in a typical size, then count the floors. Change width and depth if you can measure them.</div>
+      <div class="g2">
+        <div><label for="towers">Towers / blocks</label><input id="towers" type="number" inputmode="numeric" min="1" value="1"></div>
+        <div><label for="floors">Floors</label><input id="floors" type="number" inputmode="numeric" min="1" placeholder="e.g. 32"></div>
+      </div>
+      <label>Floor height</label>
+      <div class="seg" data-k="fh"><button data-v="3.0">3.0 m<br><small>Condo</small></button><button data-v="3.3">3.3 m<br><small>Hotel</small></button><button data-v="3.6">3.6 m<br><small>Office</small></button><button data-v="4.0">4.0 m<br><small>Podium</small></button><button data-v="other">Other</button></div>
+      <input id="fhOther" type="number" inputmode="decimal" placeholder="Floor height in m" style="margin-top:6px" hidden>
+      <div class="g2">
+        <div><label for="w">Width (m)</label><input id="w" type="number" inputmode="decimal" min="0" placeholder="one tower"></div>
+        <div><label for="d">Depth (m)</label><input id="d" type="number" inputmode="decimal" min="0" placeholder="one tower"></div>
+      </div>
+      <div class="hint">No drawings? Open Google Maps, long-press the building's corner, choose <b>Measure distance</b>, and trace one side. <a id="maps" target="_blank" rel="noopener" href="https://www.google.com/maps">Open Google Maps</a></div>
+      <label for="ded">Not to be cleaned (%)</label>
+      <input id="ded" type="number" inputmode="numeric" min="0" max="90" value="0">
+      <div class="hint">Podium walls, blank side walls or areas out of scope.</div>
+    </div>
+    <div id="m-known" hidden>
+      <label for="karea">Façade area</label>
+      <div style="display:flex;gap:8px"><input id="karea" type="number" inputmode="decimal" min="0" placeholder="From BQ or client"><div class="seg" data-k="unit" style="flex:none;flex-wrap:nowrap"><button data-v="sqm">sqm</button><button data-v="sqft">sqft</button></div></div>
+    </div>
+    <div class="out" id="areaOut"></div>
+    <div class="bld" id="bld" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span> What surfaces?</h2>
+    <div id="rows"></div>
+    <button class="btn" id="addRow">+ Add another surface</button>
+    <div id="pctMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span> Cleaning level</h2>
+    <div class="seg" data-k="level"><button data-v="detailed">Detailed</button><button data-v="standard">Standard</button><button data-v="budget">Budget</button></div>
+    <div class="hint" id="levelHint"></div>
+    <label for="budget">Client's budget, RM (optional)</label>
+    <input id="budget" type="number" inputmode="numeric" min="0" placeholder="e.g. 50000">
+    <div id="fit"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span> Site checklist</h2>
+    <div id="checks"></div>
+    <label for="hours">Allowed working hours</label>
+    <input id="hours" type="text" placeholder="e.g. 8am–6pm, no Sundays">
+    <label for="notes">Notes for coordinator</label>
+    <textarea id="notes" placeholder="Access, parking, client concerns…"></textarea>
+    <label for="photos">Site photos</label>
+    <input id="photos" type="file" accept="image/*" multiple>
+    <div class="hint">Façade, roof anchors, ground level. Photos are sent with the estimate but not kept in saved drafts.</div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+  </div>
+
+  <aside class="right"><div id="bldSlot"></div>
+
+  <section class="card" id="res">
+    <h2>Estimate</h2>
+    <div id="result"></div>
+    <div class="acts">
+      <button class="btn solid" id="quote">Quote for client</button>
+      <button class="btn solid" id="send" style="background:var(--acl);color:var(--ac);border:1px solid var(--ac)">Send to coordinator</button>
+      <button class="btn plain" id="save">Save draft</button>
+      <button class="btn plain" id="new">New estimate</button>
+    </div>
+    <div class="hint" id="actMsg"></div>
+  </section>
+  </aside></div>
+  </div>
+
+  <div data-pane="saved" hidden>
+
+  <section class="card">
+    <h2>Saved estimates</h2>
+    <div class="hint">Every estimate you send is saved here. After the job, fill in the outcome and actual figures, then export the list. Upload the file to Claude to recalibrate the speeds and rates.</div>
+    <button class="btn plain" id="export" style="margin-top:10px">Export all to Excel (CSV)</button>
+    <div class="hint" id="dcount"></div>
+    <div id="drafts"></div>
+  </section>
+  </div>
+
+  <div data-pane="overview" hidden>
+  <section class="card">
+    <h2>Overview</h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <div class="seg" id="ovPeriod" style="flex:none"><button data-p="month" class="on">This month</button><button data-p="all">All time</button></div>
+      <span class="hint" style="margin:0">From estimates saved on this device.</span>
+    </div>
+    <div class="ovt" id="ovTiles"></div>
+    <h2 style="margin-top:6px">Estimate accuracy</h2>
+    <div class="hint" style="margin-bottom:6px">Jobs with actual days filled in, by main surface. Positive means jobs took longer than estimated.</div>
+    <div id="ovAcc"></div>
+    <h2 style="margin-top:16px">By salesperson</h2>
+    <div id="ovStaff"></div>
+  </section>
+  </div>
+
+  <div data-pane="rates" hidden>
+
+  <section class="card">
+    <h2>Rates and speeds</h2>
+    <div class="hint">For coordinators. Changes here apply on this device until the page is reloaded. To change them for everyone, update the numbers in the file.</div>
+    <div id="adv"></div>
+  </section>
+  </div>
+</div>
+
+<div id="qv" hidden>
+  <div class="qbar"><button class="solid" id="qPrint">Save as PDF / Print</button><button id="qShare">Send quote text</button><button id="qClose">Close</button></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div id="fb" hidden><span id="fbt"></span><button id="fbs">Send</button></div>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+var SURF = { glass: 'Glass curtain wall', panel: 'Aluminium / ACP panel', mixed: 'Mixed glass + panel', concrete: 'Concrete / painted wall', louvers: 'Louvers / fins' };
+var LEVEL = {
+  detailed: ['Detailed', 'Extra passes, frames and edges by hand. Slower, best finish.'],
+  standard: ['Standard', 'Normal finish. Speeds based on completed jobs.'],
+  budget:   ['Budget', 'One faster pass. The finish must still be acceptable to the client, so agree the standard in writing.']
+};
+var CHECKS = [['anchors', 'Roof anchor points available'], ['bmu', 'Gondola / BMU on roof'], ['weekend', 'Weekend work allowed'], ['traffic', 'Barricade / traffic control at ground']];
+
+// All rates in one place. Speeds: sqm cleaned per abseiler per productive hour, normal condition.
+var CFG = {
+  sp_glass: 18.5, sp_panel: 40, sp_mixed: 39.44, sp_concrete: 27.8, sp_louvers: 18.6,
+  severe: 0.81, lv_detailed: 0.8, lv_standard: 1, lv_budget: 1.25,
+  shift: 6, rig: 1, hf: 0.83, ab: 3, he: 1,
+  salAb: 109, rope: 33, meal: 20, salHe: 109, mgmt: 433, transport: 26, other: 81,
+  insYr: 1300, tools: 500, chem: 0.30, margin: 21, range: 15, sst: 8
+};
+var ADV = [
+  ['sp_glass', 'Speed: glass (sqm/abseiler/hr)'], ['sp_panel', 'Speed: ACP panel'], ['sp_mixed', 'Speed: mixed'], ['sp_concrete', 'Speed: concrete'], ['sp_louvers', 'Speed: louvers'],
+  ['severe', 'Severe condition factor'], ['lv_detailed', 'Detailed level factor'], ['lv_budget', 'Budget level factor'],
+  ['shift', 'Shift hours / day'], ['rig', 'Rigging hours / day'], ['hf', 'Human factor (0–1)'],
+  ['ab', 'Abseilers'], ['he', 'Helpers'],
+  ['salAb', 'Abseiler salary RM/day'], ['rope', 'Rope access RM/abseiler/day'], ['meal', 'Meal RM/worker/day'], ['salHe', 'Helper salary RM/day'],
+  ['mgmt', 'Management + supervisor RM/day'], ['transport', 'Transport RM/day'], ['other', 'Other RM/day'],
+  ['insYr', 'Insurance RM/year'], ['tools', 'Tools RM/job'], ['chem', 'Chemicals RM/sqm'],
+  ['margin', 'Margin % on price'], ['range', 'Upper range % on days'], ['sst', 'SST %']
+];
+// Typical footprint of one tower (m) and floor height. Starting guesses: refine from exported real jobs.
+var TYPES = {
+  condo:    ['Condo', 35, 25, '3.0'],
+  serviced: ['Serviced apartment', 35, 20, '3.3'],
+  hotel:    ['Hotel', 45, 20, '3.3'],
+  office:   ['Office tower', 40, 40, '3.6'],
+  lowrise:  ['Low-rise / podium', 60, 40, '4.0']
+};
+var FIELDS = ['proj', 'loc', 'cname', 'cphone', 'cmgmt', 'towers', 'floors', 'fhOther', 'w', 'd', 'ded', 'karea', 'budget', 'hours', 'notes'];
+
+var S, rows, photos = [], ref, R = null;
+
+function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+function rm(n) { return 'RM ' + Math.round(n).toLocaleString('en-MY'); }
+function r500(n) { return Math.round(n / 500) * 500; }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return true; } catch (e) { return v === undefined ? null : false; } }
+
+function fresh() {
+  S = { mode: 'measure', btype: '', typical: false, fh: '', unit: 'sqm', level: 'standard', anchors: '', bmu: '', weekend: '', traffic: '' };
+  rows = [{ s: 'glass', p: 100, c: 'normal' }];
+  var t = new Date();
+  ref = 'SE-' + String(t.getFullYear()).slice(2) + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
+}
+
+// ---------- building area ----------
+function area() {
+  if (S.mode === 'known') return num('karea') * (S.unit === 'sqft' ? 0.092903 : 1);
+  var fh = S.fh === 'other' ? num('fhOther') : parseFloat(S.fh) || 0;
+  var t = Math.max(1, num('towers')), f = num('floors'), w = num('w'), d = num('d');
+  if (!(f && fh && w && d)) return 0;
+  return 2 * (w + d) * f * fh * t * (1 - Math.min(90, num('ded')) / 100);
+}
+function areaText(a) {
+  if (S.mode === 'known') return a > 0 ? 'Façade area: <b>' + Math.round(a).toLocaleString('en-MY') + ' sqm</b>' : 'Enter the area.';
+  if (a > 0) return 'Façade area: <b>' + Math.round(a).toLocaleString('en-MY') + ' sqm</b> (all four sides' + (num('towers') > 1 ? ', ' + num('towers') + ' towers' : '') + ')' +
+    (S.typical ? '<br><span style="color:var(--wn)">Typical ' + TYPES[S.btype][0].toLowerCase() + ' size, not measured. Measure to confirm.</span>' : '');
+  if (S.btype && !num('floors')) return 'Now enter the number of floors.';
+  return !S.fh ? 'Choose a floor height.' : 'Enter floors, width and depth.';
+}
+
+// ---------- building drawing (angled, true proportions) ----------
+var COL = { glass: '#8fd0e6', panel: '#c3cbd1', mixed: '#a8c9d4', concrete: '#dccfbd', louvers: '#a9bba3' };
+function drawBuilding() {
+  var box = $('bld');
+  var fh = S.fh === 'other' ? num('fhOther') : parseFloat(S.fh) || 0;
+  var T = Math.max(1, Math.min(6, Math.round(num('towers')))), F = Math.round(num('floors')), W = num('w'), D = num('d');
+  if (S.mode !== 'measure' || !(F > 0 && fh > 0 && W > 0 && D > 0)) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  var H = F * fh, gap = Math.max(W, D) * 0.4, c = Math.cos(Math.PI / 6);
+  var P = function (x, y, z) { return [(x - y) * c, (x + y) * 0.5 - z]; };
+  var poly = function (pts, fill, extra) { return '<polygon points="' + pts.map(function (q) { var r = P(q[0], q[1], q[2]); return r[0].toFixed(2) + ',' + r[1].toFixed(2); }).join(' ') + '" fill="' + fill + '"' + (extra || '') + '/>'; };
+  var line = function (a, b, extra) { var p1 = P(a[0], a[1], a[2]), p2 = P(b[0], b[1], b[2]); return '<line x1="' + p1[0].toFixed(2) + '" y1="' + p1[1].toFixed(2) + '" x2="' + p2[0].toFixed(2) + '" y2="' + p2[1].toFixed(2) + '"' + extra + '/>'; };
+  var tot = rows.reduce(function (a, r) { return a + r.p; }, 0) || 1;
+  var fs = Math.max(W * T + gap * (T - 1), D, H) * 0.04;
+  var stroke = ' stroke="#4b6470" stroke-width="1" vector-effect="non-scaling-stroke"';
+  var thin = ' stroke="#4b6470" stroke-opacity=".25" stroke-width=".6" vector-effect="non-scaling-stroke"';
+  var step = F > 60 ? 5 : 1, g = '';
+
+  // face: 'L' is the front-left wall (y = D), 'R' is the front-right wall (x = x0 + W)
+  function face(x0, side) {
+    var q = function (za, zb) { return side === 'L' ? [[x0, D, za], [x0 + W, D, za], [x0 + W, D, zb], [x0, D, zb]] : [[x0 + W, 0, za], [x0 + W, D, za], [x0 + W, D, zb], [x0 + W, 0, zb]]; };
+    var out = '', zTop = H;
+    rows.forEach(function (r) {
+      var z1 = Math.max(0, zTop - H * r.p / tot);
+      out += poly(q(z1, zTop), COL[r.s]);
+      if (r.c === 'severe') out += poly(q(z1, zTop), 'url(#stain)');
+      zTop = z1;
+    });
+    for (var k = step; k < F; k += step) {
+      var z = k * fh;
+      out += side === 'L' ? line([x0, D, z], [x0 + W, D, z], thin) : line([x0 + W, 0, z], [x0 + W, D, z], thin);
+    }
+    if (side === 'R') out += poly(q(0, H), '#000', ' fill-opacity=".13"');
+    return out + poly(q(0, H), 'none', stroke);
+  }
+  for (var i = 0; i < T; i++) {
+    var x0 = i * (W + gap);
+    g += face(x0, 'L') + face(x0, 'R') + poly([[x0, 0, H], [x0 + W, 0, H], [x0 + W, D, H], [x0, D, H]], '#f1f5f7', stroke);
+  }
+  // abseilers on the first tower's front wall
+  for (var a = 0; a < CFG.ab; a++) {
+    var x = W * (a + 1) / (CFG.ab + 1), zp = H * (0.75 - 0.2 * (a % 3)), top = P(x, D, H), man = P(x, D, zp);
+    g += '<line x1="' + top[0] + '" y1="' + top[1] + '" x2="' + man[0] + '" y2="' + man[1] + '" stroke="#3b4a52" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    g += '<rect x="' + (man[0] - fs * 0.18) + '" y="' + man[1] + '" width="' + fs * 0.36 + '" height="' + fs * 0.55 + '" rx="' + fs * 0.1 + '" fill="#e8743b"/>';
+    g += '<circle cx="' + man[0] + '" cy="' + man[1] + '" r="' + fs * 0.2 + '" fill="#f5b041"/>';
+  }
+  // labels
+  var lw = P(W / 2, D, 0), ld = P(T > 1 ? (T - 1) * (W + gap) + W : W, D / 2, 0), lh = P(0, D, H / 2);
+  var txt = function (pt, dx, dy, anchor, t) { return '<text x="' + (pt[0] + dx) + '" y="' + (pt[1] + dy) + '" font-size="' + fs + '" text-anchor="' + anchor + '" font-family="system-ui,sans-serif">' + t + '</text>'; };
+  g += txt(lw, -fs * 0.4, fs * 1.6, 'middle', W + ' m');
+  g += txt(ld, fs * 0.6, fs * 1.6, 'start', D + ' m');
+  g += txt(lh, -fs * 0.6, 0, 'end', F + ' fl');
+  g += txt(lh, -fs * 0.6, fs * 1.2, 'end', Math.round(H) + ' m');
+
+  // fit the view to the drawing
+  var xs = [], ys = [];
+  for (var j = 0; j < T; j++) { var b0 = j * (W + gap); [[b0, 0, 0], [b0 + W, 0, 0], [b0, D, 0], [b0 + W, D, 0], [b0, 0, H], [b0 + W, 0, H], [b0, D, H], [b0 + W, D, H]].forEach(function (q) { var r = P(q[0], q[1], q[2]); xs.push(r[0]); ys.push(r[1]); }); }
+  var pad = fs * 1.2, minX = Math.min.apply(null, xs) - fs * 5, maxX = Math.max.apply(null, xs) + fs * 4, minY = Math.min.apply(null, ys) - pad, maxY = Math.max.apply(null, ys) + fs * 2.4;
+  box.innerHTML = '<svg viewBox="' + [minX, minY, maxX - minX, maxY - minY].map(function (v) { return v.toFixed(1); }).join(' ') + '" role="img" aria-label="Drawing: ' + T + ' tower(s), ' + F + ' floors, ' + W + ' by ' + D + ' m">' +
+    '<defs><pattern id="stain" width="' + fs * 0.7 + '" height="' + fs * 0.7 + '" patternUnits="userSpaceOnUse"><circle cx="' + fs * 0.2 + '" cy="' + fs * 0.2 + '" r="' + fs * 0.09 + '" fill="#6b4f2a" fill-opacity=".55"/></pattern></defs>' + g + '</svg>' +
+    '<div class="lg">' + rows.map(function (r) { return '<span><i style="background:' + COL[r.s] + '"></i>' + SURF[r.s] + ' ' + r.p + '%' + (r.c === 'severe' ? ' (severe, dotted)' : '') + '</span>'; }).join('') +
+    (num('towers') > 6 ? '<span>Showing 6 of ' + num('towers') + ' towers</span>' : '') + '</div>';
+}
+
+// ---------- the estimate ----------
+function core(level, a) {
+  var hrs = 0;
+  rows.forEach(function (r) {
+    var sqm = a * r.p / 100;
+    hrs += sqm / (CFG['sp_' + r.s] * (r.c === 'severe' ? CFG.severe : 1) * CFG['lv_' + level]);
+  });
+  var perDay = CFG.ab * (CFG.shift - CFG.rig) * CFG.hf;
+  var days = Math.max(1, Math.ceil(hrs / perDay - 1e-9));
+  var daysHi = Math.ceil(days * (1 + CFG.range / 100));
+  var daily = CFG.ab * (CFG.salAb + CFG.rope + CFG.meal) + CFG.he * (CFG.salHe + CFG.meal) + CFG.mgmt + CFG.transport + CFG.other + CFG.insYr / 360;
+  var cost = function (dd) { return dd * daily + CFG.tools + CFG.chem * a; };
+  var price = function (dd) { return cost(dd) / (1 - CFG.margin / 100); };
+  return { days: days, daysHi: daysHi, lo: r500(price(days)), hi: r500(price(daysHi)), cost: cost(days) };
+}
+
+function calc() {
+  var a = area();
+  $('areaOut').innerHTML = areaText(a);
+  drawBuilding();
+  var tot = rows.reduce(function (s, r) { return s + r.p; }, 0);
+  $('pctMsg').innerHTML = tot === 100 ? '' : '<div class="msg warn">Surfaces must add up to 100%. Now ' + tot + '%.</div>';
+  $('levelHint').textContent = LEVEL[S.level][1];
+
+  R = null;
+  if (a <= 0 || tot !== 100) {
+    $('result').innerHTML = '<div class="msg info">' + (a <= 0 ? 'Fill in the building size in step 2 to see the estimate.' : 'Fix the surface percentages in step 3.') + '</div>';
+    $('fit').innerHTML = ''; $('fb').hidden = true; return;
+  }
+  R = core(S.level, a); R.area = a;
+  var kk = function (n) { return (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k'; };
+  var tile = function (cls, l, v, sub) { return '<div class="tile ' + cls + '"><div class="tl">' + l + '</div><div class="tv">' + v + '</div><div class="ts">' + sub + '</div></div>'; };
+  var bud = num('budget'), bt;
+  if (!(bud > 0)) bt = tile('', 'Client budget', '—', 'Not entered');
+  else if (R.hi <= bud) bt = tile('good', 'Client budget', 'Fits', rm(bud));
+  else if (R.lo <= bud) bt = tile('warn', 'Client budget', 'Tight', rm(bud) + ' is inside the range');
+  else bt = tile('bad', 'Client budget', 'Over', rm(bud) + ' is below the range');
+  $('result').innerHTML = '<div class="tiles">' +
+    tile('main wide', 'Indicative price · before SST', 'RM ' + kk(R.lo) + ' – ' + kk(R.hi), rm(R.lo) + ' to ' + rm(R.hi) + ' · ' + LEVEL[S.level][0] + ' level') +
+    tile('', 'Working days', R.days + '–' + R.daysHi, CFG.ab + ' abseilers + ' + CFG.he + ' helper') +
+    tile(S.typical ? 'warn' : '', 'Façade area', Math.round(a).toLocaleString('en-MY') + ' sqm', S.mode === 'known' ? 'Given' : S.typical ? 'Typical size, measure to confirm' : 'Measured') +
+    bt.replace('class="tile ', 'class="tile wide ') + '</div>' +
+    '<div class="msg warn">Site estimate only. The coordinator confirms the quotation after HSE and site review.</div>';
+
+  var b = num('budget'), fit = '';
+  if (b > 0) {
+    // A level "fits" only when the top of its range is within budget.
+    var fits = Object.keys(LEVEL).filter(function (k) { return core(k, a).hi <= b; });
+    if (fits.indexOf(S.level) >= 0) fit = '<div class="msg good">Fits the budget at ' + LEVEL[S.level][0] + ' level.</div>';
+    else if (R.lo <= b) fit = '<div class="msg warn">Tight: the budget sits inside the ' + LEVEL[S.level][0] + ' range. Only works if the job runs at the fast end.</div>';
+    else if (fits.length) fit = '<div class="msg warn">Over budget at ' + LEVEL[S.level][0] + '. Would fit at: ' + fits.map(function (k) { return LEVEL[k][0] + ' (from ' + rm(core(k, a).lo) + ')'; }).join(', ') + '.</div>';
+    else fit = '<div class="msg bad">Below even the Budget level (from ' + rm(core('budget', a).lo) + '). Coordinator to review scope.</div>';
+  }
+  $('fit').innerHTML = fit;
+  $('fbt').innerHTML = '<b>' + R.days + '–' + R.daysHi + ' days</b> · ' + rm(R.lo) + '–' + Math.round(R.hi / 1000) + 'k';
+  $('fb').hidden = false;
+}
+
+// ---------- drawing ----------
+function drawRows() {
+  $('rows').innerHTML = rows.map(function (r, i) {
+    return '<div class="row" data-i="' + i + '"><div class="rh"><b>Surface ' + (i + 1) + '</b>' + (rows.length > 1 ? '<button class="lnk" data-a="rm">Remove</button>' : '') + '</div>' +
+      '<select data-f="s" aria-label="Surface type">' + Object.keys(SURF).map(function (k) { return '<option value="' + k + '"' + (r.s === k ? ' selected' : '') + '>' + SURF[k] + '</option>'; }).join('') + '</select>' +
+      '<div class="g2" style="align-items:end"><div><label>% of façade</label><input type="number" inputmode="numeric" min="0" max="100" data-f="p" value="' + r.p + '"></div>' +
+      '<div><label>Condition</label><div class="seg"><button data-a="c" data-v="normal"' + (r.c === 'normal' ? ' class="on"' : '') + '>Normal</button><button data-a="c" data-v="severe"' + (r.c === 'severe' ? ' class="on"' : '') + '>Severe</button></div></div></div>' +
+      '<div class="hint">' + (r.c === 'severe' ? 'Heavy staining, bird droppings, mould, long neglected.' : 'Usual dust and light to moderate staining.') + '</div></div>';
+  }).join('');
+}
+function drawChecks() {
+  $('checks').innerHTML = CHECKS.map(function (c) {
+    return '<div class="yn"><span>' + c[1] + '</span><div class="seg" data-k="' + c[0] + '"><button data-v="Yes">Yes</button><button data-v="No">No</button><button data-v="Not sure">?</button></div></div>';
+  }).join('');
+}
+function syncSegs() {
+  document.querySelectorAll('.seg[data-k]').forEach(function (g) {
+    g.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === S[g.dataset.k]); });
+  });
+  $('m-measure').hidden = S.mode !== 'measure';
+  $('m-known').hidden = S.mode !== 'known';
+  $('fhOther').hidden = S.fh !== 'other';
+}
+function drawAdv() {
+  $('adv').innerHTML = ADV.map(function (x) { return '<div><label for="cfg_' + x[0] + '">' + x[1] + '</label><input id="cfg_' + x[0] + '" data-cfg="' + x[0] + '" type="number" inputmode="decimal" value="' + CFG[x[0]] + '"></div>'; }).join('');
+}
+function drawThumbs() {
+  $('thumbs').innerHTML = '';
+  photos.forEach(function (f, i) {
+    var d = document.createElement('div'), im = document.createElement('img'), x = document.createElement('button');
+    im.src = URL.createObjectURL(f); im.alt = 'Site photo ' + (i + 1);
+    x.textContent = '×'; x.setAttribute('aria-label', 'Remove photo'); x.onclick = function () { photos.splice(i, 1); drawThumbs(); };
+    d.appendChild(im); d.appendChild(x); $('thumbs').appendChild(d);
+  });
+}
+function updMaps() {
+  var q = ($('proj').value + ' ' + $('loc').value).trim();
+  $('maps').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q || 'Kuala Lumpur');
+}
+
+// ---------- events ----------
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.seg[data-k] button');
+  if (b) {
+    S[b.parentNode.dataset.k] = b.dataset.v;
+    if (b.parentNode.dataset.k === 'btype') { var t = TYPES[S.btype]; $('w').value = t[1]; $('d').value = t[2]; S.fh = t[3]; S.typical = true; }
+    syncSegs(); if (S.fh === 'other' && b.dataset.v === 'other') $('fhOther').focus(); calc(); }
+});
+document.addEventListener('input', function (e) {
+  var k = e.target.dataset.cfg;
+  if (k) { var v = parseFloat(e.target.value); if (isFinite(v) && v > 0) CFG[k] = v; }
+  if (e.target.id === 'staff' || e.target.id === 'staffTitle' || e.target.id === 'staffPhone') store('se_' + e.target.id, e.target.value);
+  if (e.target.id === 'w' || e.target.id === 'd') S.typical = false;
+  if (e.target.id === 'proj' || e.target.id === 'loc') updMaps();
+  if (!e.target.closest('#rows')) calc();
+});
+$('rows').addEventListener('input', function (e) {
+  var r = rows[+e.target.closest('.row').dataset.i];
+  if (e.target.dataset.f === 's') r.s = e.target.value;
+  if (e.target.dataset.f === 'p') r.p = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+  calc();
+});
+$('rows').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var i = +b.closest('.row').dataset.i;
+  if (b.dataset.a === 'rm') rows.splice(i, 1);
+  if (b.dataset.a === 'c') rows[i].c = b.dataset.v;
+  drawRows(); calc();
+});
+$('addRow').onclick = function () {
+  var used = rows.reduce(function (s, r) { return s + r.p; }, 0);
+  rows.push({ s: 'panel', p: Math.max(0, 100 - used), c: 'normal' }); drawRows(); calc();
+};
+
+// Photos are shrunk to ~1600px so WhatsApp sends them quickly.
+$('photos').addEventListener('change', async function () {
+  var list = Array.prototype.slice.call(this.files); this.value = '';
+  for (var i = 0; i < list.length && photos.length < 10; i++) photos.push(await shrink(list[i]));
+  drawThumbs();
+});
+function shrink(f) {
+  return new Promise(function (res) {
+    var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(function (b) { res(b ? new File([b], ref + '-' + (photos.length + 1) + '.jpg', { type: 'image/jpeg' }) : f); }, 'image/jpeg', 0.8);
+    };
+    im.onerror = function () { URL.revokeObjectURL(u); res(f); };
+    im.src = u;
+  });
+}
+
+// ---------- send ----------
+function summary() {
+  var v = function (id) { return $(id).value.trim(); };
+  var L = [];
+  L.push('SITE ESTIMATE – ' + (v('proj') || 'Unnamed building') + (v('loc') ? ', ' + v('loc') : ''));
+  L.push('Ref ' + ref + ' · ' + new Date().toLocaleDateString('en-MY') + (v('staff') ? ' · by ' + v('staff') : ''));
+  if (R) {
+    var size = S.mode === 'known' ? 'given (BQ/client)' : Math.max(1, num('towers')) + ' tower(s) · ' + num('floors') + ' floors · ' + (S.fh === 'other' ? num('fhOther') : S.fh) + ' m · ' + num('w') + ' × ' + num('d') + ' m' + (num('ded') ? ' · less ' + num('ded') + '%' : '') + (S.typical ? ' · TYPICAL SIZE, NOT MEASURED' : '');
+    L.push('Area: ' + Math.round(R.area).toLocaleString('en-MY') + ' sqm (' + size + ')');
+    L.push('Surfaces: ' + rows.map(function (r) { return SURF[r.s] + ' ' + r.p + '% (' + (r.c === 'severe' ? 'Severe' : 'Normal') + ')'; }).join(', '));
+    L.push('Level: ' + LEVEL[S.level][0]);
+    L.push('Est. ' + R.days + '–' + R.daysHi + ' working days · ' + CFG.ab + ' abseilers + ' + CFG.he + ' helper + supervisor');
+    L.push('Indicative price: ' + rm(R.lo) + ' – ' + rm(R.hi) + ' (before SST)');
+  } else L.push('Estimate incomplete: size or surfaces missing.');
+  if (num('budget')) L.push('Client budget: ' + rm(num('budget')));
+  var ck = CHECKS.filter(function (c) { return S[c[0]]; }).map(function (c) { return c[1] + ': ' + S[c[0]]; });
+  if (ck.length) L.push(ck.join(' · '));
+  if (v('hours')) L.push('Working hours: ' + v('hours'));
+  if (v('cname') || v('cphone')) L.push('Contact: ' + [v('cname'), v('cphone')].filter(Boolean).join(' '));
+  if (v('notes')) L.push('Notes: ' + v('notes'));
+  if (photos.length) L.push('Photos: ' + photos.length + ' attached');
+  return L.join('\n');
+}
+async function send() {
+  saveDraft();
+  var text = summary(), m = $('actMsg');
+  try { await navigator.clipboard.writeText(text); } catch (e) {}
+  try {
+    if (photos.length && navigator.canShare && navigator.canShare({ files: photos })) {
+      await navigator.share({ title: 'Site estimate ' + ref, text: text, files: photos });
+      m.textContent = 'Shared. The summary is also copied: paste it into the chat if WhatsApp only sent the photos.';
+    } else if (navigator.share) {
+      await navigator.share({ title: 'Site estimate ' + ref, text: text });
+      m.textContent = photos.length ? 'Summary shared. This phone can\'t attach photos from here, so send them separately in the same chat.' : 'Shared.';
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      m.textContent = 'Opening WhatsApp. The summary is also copied.' + (photos.length ? ' Send the photos separately.' : '');
+    }
+  } catch (e) {
+    if (e && e.name !== 'AbortError') m.textContent = 'Could not open sharing. The summary is copied: paste it into WhatsApp.';
+  }
+}
+$('send').onclick = send; $('fbs').onclick = send;
+
+// ---------- saved estimates (this phone only) ----------
+var OUTCOMES = ['Pending', 'Quoted', 'Won', 'Lost'];
+function el(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; return n; }
+function getDrafts() { try { return JSON.parse(store('se_drafts') || '[]'); } catch (e) { return []; } }
+function putDrafts(a) { return store('se_drafts', JSON.stringify(a.slice(0, 300))); }
+function saveDraft() {
+  var f = {}; FIELDS.forEach(function (id) { f[id] = $(id).value; });
+  var a = getDrafts(), old = a.filter(function (x) { return x.ref === ref; })[0] || {};
+  a = a.filter(function (x) { return x.ref !== ref; });
+  a.unshift({ ref: ref, t: old.t || Date.now(), staff: $('staff').value, f: f, S: S, rows: rows,
+    out: R ? { area: Math.round(R.area), days: R.days, daysHi: R.daysHi, lo: R.lo, hi: R.hi, cost: Math.round(R.cost) } : null,
+    cfg: Object.assign({}, CFG), act: old.act || { outcome: 'Pending', po: '', days: '', cost: '' } });
+  var ok = putDrafts(a); drawDrafts(); return ok;
+}
+function drawDrafts() {
+  var a = getDrafts(), box = $('drafts'); box.innerHTML = '';
+  $('savedN').textContent = a.length ? '(' + a.length + ')' : '';
+  $('dcount').textContent = a.length ? a.length + ' saved on this device. Export regularly: clearing the browser\'s data deletes them.' : '';
+  if (!a.length) { box.innerHTML = '<div class="hint">Nothing saved yet.</div>'; return; }
+  a.forEach(function (x, i) {
+    x.act = x.act || { outcome: 'Pending', po: '', days: '', cost: '' };
+    var row = el('div', 'dr'), head = el('div', 'drh'), t = el('div'), bt = el('div');
+    t.textContent = (x.f.proj || 'Unnamed') + ' · ' + x.ref + ' · ' + new Date(x.t).toLocaleDateString('en-MY') +
+      (x.out ? ' · ' + x.out.days + '–' + x.out.daysHi + ' days · ' + rm(x.out.lo) + '–' + Math.round(x.out.hi / 1000) + 'k' : '');
+    var o = el('button', 'lnk'); o.style.color = 'var(--ac)'; o.textContent = 'Open'; o.onclick = function () { load(x); };
+    var d = el('button', 'lnk'); d.textContent = 'Delete'; d.onclick = function () { if (confirm('Delete this estimate?')) { a.splice(i, 1); putDrafts(a); drawDrafts(); } };
+    bt.append(o, d); head.append(t, bt); row.append(head);
+    var g = el('div', 'act'), sel = el('select');
+    OUTCOMES.forEach(function (v) { var op = el('option'); op.textContent = v; sel.append(op); });
+    sel.value = x.act.outcome; sel.dataset.k = 'outcome';
+    var fld = function (lbl, node) { var w = el('label'); w.textContent = lbl; w.append(node); return w; };
+    var inp = function (k) { var n = el('input'); n.type = 'number'; n.inputMode = 'decimal'; n.min = '0'; n.value = x.act[k] || ''; n.dataset.k = k; return n; };
+    g.append(fld('Outcome', sel), fld('PO value RM', inp('po')), fld('Actual days', inp('days')), fld('Actual cost RM', inp('cost')));
+    g.addEventListener('change', function (e) { x.act[e.target.dataset.k] = e.target.value; putDrafts(a); });
+    row.append(g); box.append(row);
+  });
+}
+$('save').onclick = function () { $('actMsg').textContent = saveDraft() ? 'Saved on this device.' : 'Could not save on this device (private browsing?).'; };
+
+function csvCell(v) { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function toCSV(a) {
+  var H = ['ref', 'date', 'staff', 'building', 'client_company', 'location', 'contact', 'phone', 'size_mode', 'building_type', 'size_source', 'towers', 'floors', 'floor_h_m', 'width_m', 'depth_m', 'not_cleaned_pct', 'area_sqm',
+    'surfaces', 'level', 'abseilers', 'helpers', 'est_days_low', 'est_days_high', 'est_cost_rm', 'price_low_rm', 'price_high_rm', 'client_budget_rm',
+    'roof_anchors', 'gondola_bmu', 'weekend_work', 'traffic_control', 'working_hours', 'notes', 'outcome', 'po_value_rm', 'actual_days', 'actual_cost_rm',
+    'speeds_glass_panel_mixed_concrete_louvers', 'level_factors_detailed_budget', 'severe_factor', 'margin_pct'];
+  return [H.join(',')].concat(a.map(function (x) {
+    var f = x.f, s = x.S, o = x.out || {}, c = x.cfg || {}, k = x.act || {};
+    return [x.ref, new Date(x.t).toISOString().slice(0, 10), x.staff, f.proj, f.cmgmt, f.loc, f.cname, f.cphone, s.mode, s.btype ? TYPES[s.btype][0] : '', s.mode === 'known' ? 'given' : s.typical ? 'typical' : 'measured', f.towers, f.floors, s.fh === 'other' ? f.fhOther : s.fh, f.w, f.d, f.ded, o.area,
+      x.rows.map(function (r) { return r.s + ' ' + r.p + '% ' + r.c; }).join('; '), s.level, c.ab, c.he, o.days, o.daysHi, o.cost, o.lo, o.hi, f.budget,
+      s.anchors, s.bmu, s.weekend, s.traffic, f.hours, f.notes, k.outcome, k.po, k.days, k.cost,
+      [c.sp_glass, c.sp_panel, c.sp_mixed, c.sp_concrete, c.sp_louvers].join('/'), [c.lv_detailed, c.lv_budget].join('/'), c.severe, c.margin].map(csvCell).join(',');
+  })).join('\r\n');
+}
+$('export').onclick = function () {
+  var a = getDrafts(); if (!a.length) { $('dcount').textContent = 'Nothing to export yet.'; return; }
+  var u = URL.createObjectURL(new Blob(['\ufeff' + toCSV(a)], { type: 'text/csv' })), l = el('a');
+  l.href = u; l.download = 'site-estimates-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.append(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+};
+function load(x) {
+  FIELDS.forEach(function (id) { $(id).value = x.f[id] || ''; });
+  S = JSON.parse(JSON.stringify(x.S)); rows = JSON.parse(JSON.stringify(x.rows)); ref = x.ref; photos = [];
+  $('ref').textContent = ref; drawRows(); drawThumbs(); syncSegs(); updMaps(); calc(); showTab('estimate');
+}
+$('new').onclick = function () {
+  if (!confirm('Start a new estimate? Anything not saved will be cleared.')) return;
+  FIELDS.forEach(function (id) { $(id).value = ''; });
+  $('towers').value = 1; $('ded').value = 0; photos = [];
+  fresh(); $('ref').textContent = ref; drawRows(); drawThumbs(); syncSegs(); updMaps(); calc(); window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// ---------- dashboard: drawing sits in the side panel on wide screens ----------
+var wide = window.matchMedia('(min-width:960px)');
+function placeDrawing() { if (wide.matches) $('bldSlot').appendChild($('bld')); else $('areaOut').after($('bld')); }
+if (wide.addEventListener) wide.addEventListener('change', placeDrawing);
+
+// ---------- client quote (budgetary quotation, Gigaway format) ----------
+var LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABZAYUDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigBM0UhOOScCuI8S/EjTNFd7a1H227Xgqh+RT7n/CqjFydkRKcYq7O3NNMir1YD6mvCL3x54m1mUrHcmCI/wW6Y/XrVUPqdxg3NzdSH/bcmt1hn1Z59bMqdM+gQ6nowP0pwNeGW1xqFuMRXdzH7K5FdBp/i/WbQgSuLiMfwuvP51MqDWzOaGeUL2mrHqnFFYWi+JLXVz5aq8UwHMbj+XrW71rFqx69KtCtHnpu6FooopGoUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFNJwCT0FL2riPiR4kbRNE+zWz7bu7yikHlV7mnGLk7Iic1CPMzmPHvj2W5mk0fR5GWJTsmnTq5/ur7eprjbLS44yHuRvc87Ow+tJoVmJC904+7wmfXua7XQ/CV1rDecT5Ntn/WEct9BXpQUaUdT5zE4iriKvsqW5kxbVUBQFA7AYqZa72Xw5oOiadJc3aNIiDJZ2OT9K5U6zpRkPk6JH5eflLSNk1m6in8KPMxWXTpK9WaTfrcpKamj54xn6Vej1HTm/5g8I/7aGrcF/ZROskelxKynI+cnmuaaZ5UqNFO0qiX3/5HS+G9I+xQieUDznGf90eldDmuIfxpNH0tI/8Avo1A/j+5TpYxn/gZ/wAKlU5PY+vweZ4CjSVKnLReTO/zRxWToOrrrOmpdKoRs4dM52mtXtUNWdme5TmqkVKOzHUUUxnVVJYgADJJ7Uix1Ga8v8VfGTS9Hna10mIajOv3pA+Il9Rnua4Cf4v+MdRSSG18mMk5Bt4CzqP1rWOHnJXMZVoLQ+j80ma+dIvi142sbUCeOORV6yz2rAn6ngV2vg74wf8ACQaxa6Vd6YYp7g7EkifK5wSc55HT3pyw84q4RrReh6tmgmkb7pNeC2fxd8STeJ4NPdLLyJLxYDiI5279vr1xUU6cp35ehc6kYWue+0Umaq3+o2mmWkl3e3EdvAg+aSRsAVBZazSZ9q8X8RfHERySwaDZLIFyq3NweCc9Qo6j64rlZ/ir431Ly3tpPKRDyba2yG9iTmt44ebVzF1orbU+k6K+e4/jL4ss5ojfWds0eeUaFoy/0Oa9M8BfEKLxqtxF9ie3uLZQ0nzBkIJOMHr29KmdCcFd7DjWjJ2O5oopDWRqLRXhvi/4va1pvii+sNKW1+y2z+UDLHuLMOpyD0r0H4e+K28W+GlvJ1RbuJzFOsYON3rz6gitJUpRjzMyjVjKXKjr8UtZevSahDol3JpXl/bkjLQiRSwJHOMCvIfCfxd1q+8UWen6wlolvPJ5TFUKFGPA7+vFKFOU02uhUqii0me50UinNBqCwzQTXJfEHxS/hTwvLf24U3TOscIYZG49yPTGa5D4cfE7U/EuvyaZqyW6l4i8LRLt5HUcnn/61aKlKUOdbGbqRUuVnrtFHaiszQSivPfib47uPCFnaRaeIWvrhycSDIVB1OPej4YeKdc8WWl7e6oLYQRuI4hFGVJPUnnqOlaeylyc/Qj2i5uU9CopjuqKWY4AGST2rwLWPjRrses3kenLZmzSVlhMkRLFQeM80U6UqjtEVSpGC1PoDNFYPhHxAnibw1aaogCtKuJEHRXHBH51wnxD8ZeL/B+po1v9jl024/1LtAcoR1VjnrSjTk5cvUbmlHmPWqK8/wDhv4+Hi6ykgvAkepwfNIqDCupPBXn867/NKUXF2Y4yUldBSDqaqalqNrpWnT315KIreBS7uewrxD/hbvinVtfaz0K1tnjnlK2ySREvjtnmnClKd2uhM6ija575RVPTheLp8A1Bomu9g80xjClu+PaiosXctE8V4H8R9SOoeMLlNxMdqBCo9D3/AFr3snAzXzTrUjXniO+c/fluWH45xXThUnJs5MXK0Udd4N0j7ebO2Y/u2/eyfTPSvZIYkhiWNFCqoAAHauI8B2O15pioxGixqfQ967rjFRWnzSOLKKa9k6vWTb+RwPxNvvLtLKzDD95IWZe+B0/WuGgf5Qa0PiZqXneLkt+1tAB+JOay9GSS/voLWHBkkbC56etdVOPLSPPzWEqlRtampE2OoNWllwK2/wDhE9XP8EP/AH8/+tTT4S1f+5F/33XM6lz52eW4uTu6bMGR89jVKYnByDW/f6Le6bCJbrywpOBtbJrGv5vLs3PrxWkJtvRGcaVWjUVOcbM3/h5qJTVbmwZjtlTeo9x1/SvTB0rw7wXdMPGtgFON7Mre42mvch0rPEK0z77LOZUFF9ArxT4weObiGdvDumzGNdubyRDyc9FB9Mda9iu7iO0tJbiUkRxIXcgdgMmvlG0jm8VeNYUcvO19eDeehKFufp8tPDQTbk+h015NJRXU7b4c/C1ddtk1jWg62L4MECnBlHqT2HFe36dommaRCsVhYwW6qoUeWgzgds9TVu1t4rS1jt4UCRRKEVR2AqxWdSrKbuzSFOMVoV5rS3uYjFPDHJG3VHUEGsF/A2gf27a6zDYJb3tu25Xh+UNwRgjp3rpqSoTa2K5UxrfcP0r5I0z/AJHq0/7Ca/8Aoyvrd/uH6V8kaZ/yPVp/2E1/9GV1YT7Rz4jeJ9bO6xxl2ICqMknsK+aPiL4yuPFuvtZ2jyHToZPLghAx5j5wWI75PSvbfiRqh0nwJqUyTLFLJH5MZPctxj8s14v8INHj1PxvHJNC0kNnGZc4+UN0XP60YdKMXUfQKrbkoI73wP8ACKwsbaG/16MXV4wDiEk+XF0I+pr0+2sbWzj8u2t4oY852xoFGfwqwKWuec5Td2zeMIxVkVLrTbK+Ci6tIJ9vTzIw2PzrL0Twlo3h6+urzS7X7M1yoWRFY7eCTnB6da6Cipu7WKsr3EHSud8a69H4c8K3t+zhZBGUi55LtwMfz/CuiNeD/G/xD9p1O10KIkLbjzpTk8sw4Hvgc1pRhzzSIqz5YtnD+FvC974uuNRELt5tvA05bGdz54B+vNdJ8H9ffR/Fx02dikF8DGVP8Mg6fTuPyr0n4R+Hv7H8HR3E0YW4vz5zZ6hT90e3HavI/iPosnhXx3K9mGijlYXduwA+U55x9CK7PaKpKVPp0OTkdNKZ9PEDFfL3xG0I+G/HFwtsrRwykXMDYwBnk7foa+h/C2uQ+IfDtnqUTA+bGN4znaw4IP41xPxp0E3/AIaj1aIDzbB8twOUPXn2OK5qEuSpys3qx54XR2fg/W08QeFrDUVK7pIwJADna44I/Ot6vEvgZroVr7Q5W6/v4cseezAD8j+Nez3E8dtayzysFjiQuzHsAMms6sOWbiaUp80Lng/xw1n7XrtppKHK2sfmONvR29+/ArhrNr/wd4psLq5iaGeApOU4LBG/rgmtTT4pfHfxMDOgeO6ujI45ZREDnH0wMfjXafHDQBENO1iBCEC/ZpNqgAd1JP6fhXdGSjy0n1ORpyvU7HtNtPHc20c0ZykiBl57GpSQBk9q4H4R61/a/giCJ2LTWLG3f5cYA5X68Yrb8c66vh3wlfX+8LL5Zjh5wS7cDHv3/CuBwanyHWprk5jwL4j62/ibxzcC3YywwuLa3VTkHnBx9TX0D4N0NPDvhTT9OCgSRxAykZ5c8k8+5rwX4WaC3iDxrHNcIZILT/SZSRwW/hz+PP4V9MdBXRiXypU10MqCvebOI+KniEaF4NuEjk23V5+4hxjPP3jz2A/nXg+h+ELvXPD+r6pbhyunopChciQ/xD6gc10Xxh8RPrHi06dE2bfT/wB2FHeQ/e/wr2LwL4cXQvBVrp06I0ksZe4HUMzdR7+lUpexpp9WQ17Wpbojzb4IeIjFf3Wgyv8Au5lM8GT0YYBH4jnH1r1/xBoVr4j0S50y7H7uZcBgOUPYj3FfNer2914C+IEghY7rO4EsR4G5Dz+GQcV9P6bexalp1vewOrxzxh1Knggis8QrSVSPUui7pwl0PlyeLVfh74z2hpFuLSUFWAKiaP8AwIr6U8M+IrXxNoUGqWpwrj50J5Rh1BrC+JPgtPFmiGSHK6haKzwED7/HKH64rwLSPEmq+F4NUsIGlga7j8mRSSGiYHqPQ9RWlliIXW6ITdGWuzOw+K3jtte1A6Lpc7mwgbbLtHE0gP6gV23wq8BDQrBdX1O326nMP3at1hQ9sep71x/wn8Bf2ve/27q1u5som3Wyv0lfP3vcD+de/AYGKitNQXs4fMulFyfPIWilorlOkaeRXz5qFh5fxAu7bYdi3JfH+z1zX0HivOfFuheT4rXWEB2zw+W3+8P/AK1a06nJc8zNrrDOUd0dL4QtxFpG8qQ0rFjmugbAUn2qppUIt9OgiH8KCpbwSGxnEX+sKHb9cVnuzowdP2WGjHsj5y8S3o1DxNqN0rEq87bc+gOKn8N6/wD2HqiXpgExRSFVjjk96zLmzuorqVJYJBIHO75T1zUX2ef/AJ4Sf98GvSsmuU85yjJ3vqeor8V5yD/xL4v+/hr0XSbt9R0q2u5o/LeVA5T0zXgvhzwvqmu6jFDHbyx2+4GWZ0KqF78nqa+g4ohbwJEn3UUKPwrkrxhGyid2G9o23N3Rxfjq4Hn2luOwLk/pXnOv3XlRRR55YkkV1fii8W61+42tuWPEY59Otefa5cCfUCqkERjbn+db0YWSPmpR+sZhKfRfob/w2t2vfGtvIQdsCNITjvjA/nXvA6V5p8JdGaDTrnVZVIa5bZHn+6O/516WOlc2IleZ9VhYctMztciefQdQiiUvI9tIqqO5KnFfMXgK5j07x7o8lzlFS42Nx0J+X+Zr6tIyK+WPHOh3PhPxpcJEGjjMv2i0cHPGc9fUGtcK780O4sQnpLsfU46U6uS8CeLrbxVoEMyyJ9tiUJcxZ5VvX6HrXWVyyi4uzOiLTV0eP+PfGnjPR/Fk1jotq8lksaFWFkZOSOfmrjZfjB40hkaKWW3jkU4ZXtQGB9xX0eQCK+UPHv8AyPuuf9fbf0rsw/JU0cdjmrc0NUz6ptpGlsYZHPzPGrH6kV8n6Z/yPVp/2E1/9GV9XWX/ACC7f/riv8hXyjpn/I9Wn/YTX/0ZSw32gr/ZPdvjLaTXPgGVol3CGeOR+eig9f1rhvgXfQw+ItRs23ebc26shA4+UnP8xXs3iPSo9c8PX2mSfduIWUc45xx+uK+Y9E1K+8DeMlmkjIns5TFPFnG5ehH9aKHv0pQ6hV92opn1kKRjgZqlpWq2msadDfWUySwSqGUqc/hV6uO1tzq3Wh8/XfxH+IcNxcYtXWKN2AZtPOAoJ5zj0q34L+KHibW/F+nabez27W88hVwkAU4wT1r2DxGo/wCEa1T/AK9Zf/QTXzb8M/8Akomi/wDXY/8AoJrsp8k6bfLqjknzQmlfc+nNSvodN0y5vZ2CxwRtIxJx0Ga+W7Rv+Ev8dpJqFykUd7dF5JJG2qqZzjPbgYr1n42eIVs9Bh0SKQi4vW3OFPSMevsTXn3g34Y3vjDSH1FL6O0iEhRPMiLb8dSOfwp4dKFNzk7XCs3KajHofQcOsaJBBHFHqliERQqj7QnQfjXnXxig0zWvDSXtrf2Ul1Yvu2pOhZkPBA7n6Vif8KDvv+g7bf8AgOf8aP8AhQd71/t23/8AAc/41EFTjLm5i5OpKPLyknwO8RrFcXmgTsf3n7+DJ7jAYfyP517Nf2UWo6fcWc6hop42jYY7EYr5Z/0vwJ45XJMk2nXAydm3zF74B9QTX1RY3cWoWEF3AwaKZA6kHIwRRiYWkprqFCV48r6Hy5pk8/gj4gxmUYNldGOQbjyhOPx4Oa9t+KXiFdM8Cy+RLtlvwIoiGwdpwSfy/nXB/G7QPsmsWmtwxnZdL5cxGSA64wfQZFcVr3iefXtG0PTmLk2EJiK9dzZwDnuSMVtyKryz+8x5nDmgeifAzQwWv9clT0t4cqR7sQehHQfhXpHjfQx4h8JX9jt3SmPfDxkhxyMfy/Gl8D6KNA8IafY4xIIw8vzZ+duTXREcVyVKjdRyR1QglT5T56+C+snTfFc+lTsEW8jIAZjxIvYD1PP5Vp/HLxB5t3Z6DFJ8sQ8+4UHufugj6c/jXL+LbaTwV8T5Lm2DJHHOt1EEBUFTyVBP4jPvWcr3Xj/x/GZDte/uACC3+rQdgfYCuzkTn7XpY5uZqLp9T2T4O+HxpXhMX8qYuNQPmEkdEH3fw7/jXW+Ktai8P+HL3UZHCmKI7PdzwvHfmtS2t47S1hgjACRIEUAY4HFeMfHHxGHltPD0LZ2fv7jn/vkf1rkinVq69Tol+7pnDeBbODXPHFvJqtzEkSubmZ5pNocjnGT/ALWPwr6VGu6NjjVbHH/Xwn+NeCeGfhHf+JdBg1X+0Y7RZslY5ISTjPBznvWv/wAKDvv+g7bf+A5/xret7OctZWsY0ueK0W5N8arbTbyCx1exu7SWZG8mYRzKzFTyDgdee9bHwS8QLeaFPosz5ms23xgnkxsf6H+lYJ+Al8P+Y7b/APgOf8a4vwlqs3grx5FJcgosUptrkHjCE4J/karljOlyRd7C5pRqczVrn1URXzJ8Woo4viNfKiKqskbMAOpI5NfS8ciyRq6EFWAKkdwa+a/i/wD8lHvP+uUX8qwwvxs1xHwH0Vo9vDa6LZQQRrHEkCBVXoBgVfqrp3/IMtP+uKfyFWqwe5stgooopFCVFLCsvDqrD0YVNSUCaTVmMGEGPyAoY5XFQXsdxJbOttKIpSPlYjIBrzTWfGviTw9cGC/04gZwkwIKP9Dj9KqMXJ2RzVq7pO3K2vKx6S+n2jsWe2iZj1JUUDTrIHItYgf90V5F/wALY1P/AJ9h/wB9D/CkPxY1X/ngv5j/AArb2FQ5Viqf/Pt/cj2VUSNNqgKB2Fc34o8TxaXaPBbESXjggAH7nua82ufibqlyhQqyA9djhT+eK5y6166uA23Ee48tnLH8a0p4fW8jKtjKs1yUY283Yu32pm3DHduuJMnr0z3NV/DXh+68TaylrHuEWd08uOFXv+J6VP4d8Iar4luFMUbxW2fnuZAcfh6mvcPD/h+y8OacLWzTnrJIR8zn1NaVq6irLcMJglH9WaFjZQ2FnDa26BIokCKB6CrVJS1557CVhK5rxf4QsPF+kta3ShJ1BME6j5o2/wAPUV01JTTad0DSasz5Z1Hw94p+H+rLOqzxGM7lurfJjYZ7n+hrptM+OWs23lpqVjb3ar990Pluf6CvfHijlUrIqup6hhkVizeCvDNxM802h2DyOcsxgHJrodeMl78bnP7GUX7sjyy/+PM7IosNFRGz8xnmyMfgBXmOoXF94m126vo7N3uruQytFAhbBPXHtX07/wAIJ4U/6F7T/wDvwta9tp1nZIqW1rDCqDaojQDAojXhD4IhKjOfxMLMFdOtwwIIhUEEdOBXyjpn/I9WnP8AzEl/9GV9cY4xWEvg3w0l0twuiWImV/MEghGQ2c5z65qKVVU736l1KXPa3Q3sV5z8Q/hpD4oX+0NO8u31VeCTwsw9G9/evR6Q1nCbg7o0lFSVmfKtrfeLPh7qMioLiyYkoySIWifHp2P1Fdtp/wAd7xCw1DSIpRjCmCUqc++Qa9rubK2vIjHc28cyEEFZFBGD1rG/4QTwoP8AmX9O/wC/C1u68J/HEwVGcfhkeRaz8bb3Ube4tbXSYIreeJoz5shZuRjPGBXOfDKzun8eaXcJbTNBDKTJIEJVPlPU9BX0HF4J8MQzJLFoVgkiHKsIBwa1vsdsIXiEEaxyAh1VQAQfWmq8IxcYx3D2MnK8mfMHjjW5/Fvji4aHLp5otrZM9gcfgSa+jfC2jR6B4asdNjABhiG8gY3OepPvmoofBfhqCZJotDsUljYMriEZBHQ/WugAxWdSqpRUUrWLp0nGTk+oYPrSYOKdRWJseGfHHw+Y7qz1+KNQjjyJyF/i6qSf0/Ct/wCC3iJtS8Py6TPJumsGxHk5JjPT8ulejajpVhq9r9m1C1iuYNwby5V3DI6Gq2neGdE0i5Nxp2l2trMV2l4owpI9K2dW9PkZiqTU+ZGZ4/0AeIvCF7Z/8tVTzosAn515HA614D8OdC/tvxxZW0qfu7djNMpOCNvb65xxX1McHg1m6f4f0jSp5Z7DTra2ll/1jxxgFvqadOu4Qce4ToqUlI0lGBgdKdRRWBseP/HHQvtGmWetxJl7Z/JkIyTsbp+Gazvgd4fMlxea9NF8qjyIGOeT/EffsPzr2e9sbXUbSS1vIEngkGHjkXKt9RTdP02y0u0W1sLaK2t1JIjiXaoJ68Vuq79nyGLopz5x93cx2lnLcysFjiQuzegAzXyrdy3njrxyxVi81/c7I++1M8Y9gvOK+qryzt761ktbqFZoJBh43GQw96y7Pwh4f0+7ju7TR7OCeM5SSOIAr9KmjVUL6ahUpubXY0NOsYtO0+3soFVIoI1RVUYAAGKuYNFFZGthMGvnb4y+HzpfipdTijC29+uSVAAEgGD9SetfRVZ2paJpmsIialYwXaocoJkDBT7ZrSjU9nK5FWnzxscr8LPEbeIPB0ImJa5sz5EpJznHQ/iK8h+L+P8AhZF3z/yyi/lX0Npmg6Vo3mHTdPgtPMxv8lAu7HTpUN/4V0HVLtru+0i0uLhgAZJIgWOOnNXCqoTcktCJUnKCi2aGnf8AIMtP+uKfyFWqYiLGgRAAqjAA7Cn1g9zZbBRRRQMKKKKAENV7qzt72BobmFJo2GCrqCDVg9KBQJpNanB6n8K9DvHL2rTWbHJxGcrn6GsFvg3Pn5daTHvB/wDXr1k0d61Vaa2Zl9XpvdHlEXwcfzAZtZBTuEh5/nXSaT8NNA011kkie8kByDOcj8uldpSGk605bsccPTXQbHEkKBI0VFAwFUYAp9AorM0QtFFFAwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9k=';
+var CO = ['Gigaway Concept Sdn. Bhd.', '(Registration No.: 201201002874 (976399-V))', '15-01, Tingkat 1, Jalan 5/20E,', 'Pusat Perdagangan Kota Damansara,', '47810 Petaling Jaya, Selangor.', 'Tel: 03 6142 4222', 'Fax: 03 6142 4550', 'Hotline: 1 800 222 818'];
+function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+function rm2(n) { return 'RM ' + n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function quoteData() {
+  var v = function (id) { return $(id).value.trim(); };
+  var sst = CFG.sst / 100, bld = (v('proj') || 'THE BUILDING').toUpperCase();
+  return {
+    bld: bld, loc: v('loc'), mgmt: v('cmgmt'), attn: v('cname'), date: new Date().toLocaleDateString('en-GB'),
+    refNo: 'QUO-HRC – ' + bld + ' – ' + ref,
+    area: Math.round(R.area).toLocaleString('en-MY'),
+    size: S.mode === 'measure' ? Math.max(1, num('towers')) + ' tower' + (num('towers') > 1 ? 's' : '') + ', ' + num('floors') + ' floors' : '',
+    surfaces: rows.map(function (r) { return SURF[r.s] + ' (' + r.p + '%)'; }).join(', '),
+    lo: R.lo, hi: R.hi, sLo: R.lo * sst, sHi: R.hi * sst, tLo: R.lo * (1 + sst), tHi: R.hi * (1 + sst),
+    staff: v('staff'), title: v('staffTitle'), phone: v('staffPhone')
+  };
+}
+function quoteHTML() {
+  var q = quoteData(), party = esc((q.mgmt || q.bld).toUpperCase());
+  var row = function (k, val, bold) { return '<tr><td' + (bold ? ' style="font-weight:700"' : '') + '>' + k + '</td><td' + (bold ? ' style="font-weight:700"' : '') + '>' + val + '</td></tr>'; };
+  var notes = [
+    'This is a <b>budgetary quotation</b> prepared from a site visit. The final price is subject to site survey and our official quotation.',
+    S.typical ? 'The façade area is estimated from a typical building size and will be confirmed by site measurement.' : null,
+    'The above rates are quoted base on market price.',
+    'This quotation shall be valid for a period of 3 months from the date this proposal is dated.',
+    'Payment shall be either a bank transfer or cheque made payable to GIGAWAY CONCEPT SDN BHD',
+    'Price quoted included the provision of foreign worker levy charges by the Malaysian Government effective FEB 2025',
+    'Price quotation based on Malaysia government gazetted Minimum Wages Order 2025.',
+    'From time to time, in the event there are any changes in work specification or any area traffic adjustment factor. Gigaway Concept Sdn Bhd reserve the right to revise the contract rate.',
+    'Payment term of 30 days is required.',
+    'Gigaway Concept Sdn. Bhd. reserves the legal right to stop work should invoiced payment is not paid in full by <b>' + party + '</b> within the stipulated credit term period. Any delays due to such incident shall incur additional cost that is billable to <b>' + party + '</b>.'
+  ].filter(Boolean);
+  return '<div class="qh"><img src="' + LOGO + '" alt="Gigaway"><div class="co"><b>' + CO[0] + '</b><br>' + CO.slice(1).join('<br>') + '</div></div>' +
+    '<div><b>Ref No.: ' + esc(q.refNo) + '</b><br><b>Date: ' + q.date + '</b></div><br>' +
+    '<div><b>' + esc(q.bld) + '</b>' + (q.mgmt ? '<br>' + esc(q.mgmt) : '') + (q.loc ? '<br>' + esc(q.loc) : '') + '</div>' +
+    (q.attn ? '<p>ATTN TO: ' + esc(q.attn) + '</p>' : '') +
+    '<div class="subj">SUBJECT- SUBMISSION OF BUDGETARY QUOTATION – HIGHRISE FAÇADE CLEANING AT ' + esc(q.bld) + (q.loc ? ' – ' + esc(q.loc.toUpperCase()) : '') + '</div>' +
+    '<p>First of all, we hereby wish to take this opportunity to extend our sincere appreciation for allowing Gigaway Concept Sdn Bhd to prepare and submit our budgetary quotation for Highrise Façade Cleaning at ' + esc(q.bld) + ' as shown below;</p>' +
+    '<h3>Pricing schedule :</h3><table>' +
+    row('Job Scope', 'To provide for Highrise Façade Cleaning<br>Approx. ' + q.area + ' sqm' + (q.size ? ' · ' + q.size : '') + '<br>' + esc(q.surfaces)) +
+    row('Cleaning Standard', LEVEL[S.level][0] + (S.level === 'budget' ? ' (single pass; finish standard to be agreed in writing)' : S.level === 'detailed' ? ' (additional passes, frames and edges by hand)' : '')) +
+    row('Equipment Applied', '<b>Rope Access</b>') +
+    row('Scope of Supply', '<b>Labour, Wet &amp; Dry-Cleaning Tools, Chemicals</b><br><i>* Method of statement will be provided once receive official Purchase Order</i>') +
+    row('Manpower', (CFG.ab + CFG.he) + ' Pax + 1 Supervisor') +
+    row('Estimated Duration', R.days + ' – ' + R.daysHi + ' working days (excluding weather delays)') +
+    row('Costing', rm2(q.lo) + ' – ' + rm2(q.hi)) +
+    row('SST' + CFG.sst + '%', rm2(q.sLo) + ' – ' + rm2(q.sHi)) +
+    row('Total Cost', rm2(q.tLo) + ' – ' + rm2(q.tHi), true) + '</table>' +
+    '<div class="budg">Budgetary quotation for planning purposes. Not a final offer.</div>' +
+    '<p style="margin-bottom:2px">Note:</p><ol>' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ol>' +
+    '<p>We look forward to receiving your favorable response to our proposal. Should you have any further clarification, please do not hesitate to contact the undersigned.</p><p>Thank You.</p>' +
+    '<p><b>Your Sincerely,</b></p><br><p>……………………………………………..<br><b>' + esc(q.staff || 'Prepared by') + '</b>' + (q.title ? '<br><b>' + esc(q.title) + '</b>' : '') + '<br><b>Gigaway Concept Sdn Bhd</b>' + (q.phone ? '<br>Tel: ' + esc(q.phone) : '') + '</p>';
+}
+function quoteText() {
+  var q = quoteData();
+  return ['BUDGETARY QUOTATION – Gigaway Concept Sdn Bhd', 'Ref: ' + q.refNo + ' · ' + q.date, '',
+    'Highrise façade cleaning at ' + q.bld + (q.loc ? ', ' + q.loc : ''),
+    'Approx. ' + q.area + ' sqm' + (q.size ? ' · ' + q.size : '') + ' · rope access',
+    'Cleaning standard: ' + LEVEL[S.level][0],
+    'Estimated duration: ' + R.days + '–' + R.daysHi + ' working days', '',
+    'Costing: ' + rm2(q.lo) + ' – ' + rm2(q.hi),
+    'SST ' + CFG.sst + '%: ' + rm2(q.sLo) + ' – ' + rm2(q.sHi),
+    'Total: ' + rm2(q.tLo) + ' – ' + rm2(q.tHi), '',
+    'Budgetary quotation, subject to site survey and our official quotation. Valid 3 months.',
+    'Prepared by: ' + [q.staff, q.title, q.phone].filter(Boolean).join(' · ')].join('\n');
+}
+function markQuoted() {
+  saveDraft();
+  var a = getDrafts(), x = a.filter(function (d) { return d.ref === ref; })[0];
+  if (x && (!x.act || x.act.outcome === 'Pending')) { x.act = x.act || {}; x.act.outcome = 'Quoted'; putDrafts(a); drawDrafts(); }
+}
+$('quote').onclick = function () {
+  if (!R) { $('actMsg').textContent = 'Complete the building size and surfaces first.'; return; }
+  if (!$('proj').value.trim()) { $('actMsg').textContent = 'Enter the building name in step 1 first.'; $('proj').focus(); return; }
+  $('sheet').innerHTML = quoteHTML(); $('qv').hidden = false; document.body.style.overflow = 'hidden'; $('qv').scrollTop = 0;
+  markQuoted();
+};
+$('qClose').onclick = function () { $('qv').hidden = true; document.body.style.overflow = ''; };
+$('qPrint').onclick = function () { window.print(); };
+$('qShare').onclick = async function () {
+  var t = quoteText();
+  try { await navigator.clipboard.writeText(t); } catch (e) {}
+  try { if (navigator.share) await navigator.share({ title: 'Budgetary quotation', text: t }); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch (e) {}
+};
+
+// ---------- tabs ----------
+function showTab(t) {
+  document.body.dataset.view = t;
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+  document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== t; });
+  if (t === 'overview') drawOverview();
+  window.scrollTo({ top: 0 });
+}
+$('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+
+// ---------- overview (from estimates saved on this device) ----------
+var ovPeriod = 'month';
+$('ovPeriod').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; ovPeriod = b.dataset.p;
+  this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawOverview();
+});
+function drawOverview() {
+  var now = new Date(), all = getDrafts().filter(function (x) { return x.out; });
+  var a = ovPeriod === 'all' ? all : all.filter(function (x) { var d = new Date(x.t); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+  var st = function (x) { return (x.act && x.act.outcome) || 'Pending'; };
+  var won = a.filter(function (x) { return st(x) === 'Won'; }), lost = a.filter(function (x) { return st(x) === 'Lost'; });
+  var quoted = a.reduce(function (s, x) { return s + (x.out.lo + x.out.hi) / 2; }, 0);
+  var wonPO = won.reduce(function (s, x) { return s + (parseFloat(x.act.po) || 0); }, 0);
+  var tile = function (cls, l, v, sub) { return '<div class="tile ' + cls + '"><div class="tl">' + l + '</div><div class="tv">' + v + '</div><div class="ts">' + sub + '</div></div>'; };
+  $('ovTiles').innerHTML =
+    tile('', 'Site estimates', a.length, ovPeriod === 'all' ? 'all time' : 'this month') +
+    tile('', 'Estimated value', 'RM ' + Math.round(quoted / 1000) + 'k', 'midpoint of ranges') +
+    tile(won.length ? 'good' : '', 'Won', won.length + ' / ' + (won.length + lost.length), (won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) + '% win rate' : 'no decisions yet') + ' · ' + (a.length - won.length - lost.length) + ' open') +
+    tile('', 'Won PO value', 'RM ' + Math.round(wonPO / 1000) + 'k', won.length ? won.length + ' job' + (won.length > 1 ? 's' : '') : '—');
+
+  // accuracy: actual days vs estimated low days, grouped by the surface with the biggest share
+  var groups = {};
+  a.forEach(function (x) {
+    var ad = parseFloat(x.act && x.act.days); if (!(ad > 0)) return;
+    var main = x.rows.slice().sort(function (p, q) { return q.p - p.p; })[0].s;
+    (groups[main] = groups[main] || []).push(ad / x.out.days - 1);
+  });
+  var keys = Object.keys(groups);
+  $('ovAcc').innerHTML = keys.length ? '<table><tr><th>Main surface</th><th class="n">Jobs</th><th class="n">Actual vs estimate</th></tr>' + keys.map(function (k) {
+    var g = groups[k], avg = g.reduce(function (s, v) { return s + v; }, 0) / g.length, pct = Math.round(avg * 100);
+    return '<tr><td>' + SURF[k] + '</td><td class="n">' + g.length + '</td><td class="n" style="color:' + (Math.abs(pct) <= 10 ? 'var(--ok)' : 'var(--wn)') + '">' + (pct > 0 ? '+' : '') + pct + '%</td></tr>';
+  }).join('') + '</table>' : '<div class="hint">No actual days entered yet. Fill them in under Saved after each job.</div>';
+
+  var by = {};
+  a.forEach(function (x) { var n = x.staff || '(no name)'; by[n] = by[n] || { n: 0, w: 0, v: 0 }; by[n].n++; by[n].v += (x.out.lo + x.out.hi) / 2; if (st(x) === 'Won') by[n].w++; });
+  var names = Object.keys(by), esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+  $('ovStaff').innerHTML = names.length ? '<table><tr><th>Name</th><th class="n">Estimates</th><th class="n">Won</th><th class="n">Est. value</th></tr>' + names.map(function (n) {
+    return '<tr><td>' + esc(n) + '</td><td class="n">' + by[n].n + '</td><td class="n">' + by[n].w + '</td><td class="n">RM ' + Math.round(by[n].v / 1000) + 'k</td></tr>';
+  }).join('') + '</table>' : '<div class="hint">No estimates in this period.</div>';
+}
+
+// ---------- start ----------
+fresh();
+$('ref').textContent = ref;
+['staff', 'staffTitle', 'staffPhone'].forEach(function (id) { $(id).value = store('se_' + id) || ''; });
+drawRows(); drawChecks(); drawAdv(); drawDrafts(); syncSegs(); updMaps(); placeDrawing(); calc(); showTab('estimate');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
