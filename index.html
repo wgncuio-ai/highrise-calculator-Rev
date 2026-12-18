@@ -137,7 +137,7 @@ body:not([data-view=estimate]) #fb{display:none!important}
     <div class="ref">Ref <b id="ref"></b></div>
   </header>
 
-  <nav class="tabs" id="tabs"><button data-tab="estimate">Estimate</button><button data-tab="saved">Saved <span id="savedN"></span></button><button data-tab="overview">Overview</button><button data-tab="rates">Rates</button></nav>
+  <nav class="tabs" id="tabs"><button data-tab="estimate">Estimate</button><button data-tab="saved">Saved <span id="savedN"></span></button><button data-tab="overview">Overview</button></nav>
 
   <div data-pane="estimate">
   <div class="dash"><div class="left">
@@ -241,7 +241,8 @@ body:not([data-view=estimate]) #fb{display:none!important}
     <div id="result"></div>
     <div class="acts">
       <button class="btn solid" id="quote">Quote for client</button>
-      <button class="btn solid" id="send" style="background:var(--acl);color:var(--ac);border:1px solid var(--ac)">Send to coordinator</button>
+      <button class="btn solid" id="send" style="background:var(--acl);color:var(--ac);border:1px solid var(--ac)">Send costing to coordinator (private)</button>
+      <button class="btn plain" id="teams">Post to team group (no RM)</button>
       <button class="btn plain" id="save">Save draft</button>
       <button class="btn plain" id="new">New estimate</button>
     </div>
@@ -277,19 +278,6 @@ body:not([data-view=estimate]) #fb{display:none!important}
   </section>
   </div>
 
-  <div data-pane="rates" hidden>
-
-  <section class="card">
-    <h2>Rates and speeds</h2>
-    <div class="hint">For coordinators. Changes here apply on this device until the page is reloaded. To change them for everyone, update the numbers in the file.</div>
-    <div id="adv"></div>
-  </section>
-  <section class="card">
-    <h2>Costing breakdown</h2>
-    <div class="hint" style="margin-bottom:6px">Current estimate at the low-end days, laid out like the coordinator's costing sheet.</div>
-    <div id="costTbl"></div>
-  </section>
-  </div>
 </div>
 
 <div id="qv" hidden>
@@ -297,7 +285,7 @@ body:not([data-view=estimate]) #fb{display:none!important}
   <div class="sheet" id="sheet"></div>
 </div>
 
-<div id="fb" hidden><span id="fbt"></span><button id="fbs">Send</button></div>
+<div id="fb" hidden><span id="fbt"></span><button id="fbs">Send to coordinator</button></div>
 
 <script>
 var $ = function (id) { return document.getElementById(id); };
@@ -320,18 +308,6 @@ var CFG = {
   mkAb: 40, mkHe: 40, mkSup: 30, mkMeal: 20, mkGw: 20, mkMgr: 20, mkRope: 25, mkIns: 20,
   range: 15, sst: 8, sp_inspect: 69.6
 };
-var ADV = [
-  ['sp_glass', 'Speed: glass (sqm/abseiler/hr)'], ['sp_panel', 'Speed: ACP panel'], ['sp_mixed', 'Speed: mixed'], ['sp_concrete', 'Speed: concrete'], ['sp_louvers', 'Speed: louvers'],
-  ['severe', 'Severe condition factor'], ['lv_detailed', 'Detailed level factor'], ['lv_budget', 'Budget level factor'],
-  ['sp_inspect', 'Speed: leak inspection only'],
-  ['shift', 'Shift hours / day'], ['rig', 'Rigging hours / day'], ['hf', 'Human factor (0–1)'],
-  ['ab', 'Default abseilers (new jobs)'], ['he', 'Default helpers (new jobs)'],
-  ['rAb', 'Abseiler RM/day'], ['mkAb', 'Abseiler markup %'], ['rHe', 'Helper / cleaner RM/day'], ['mkHe', 'Helper markup %'],
-  ['supMonth', 'Supervisor RM/month'], ['mkSup', 'Supervisor markup %'], ['mgrMonth', 'Manager RM/month'], ['mkMgr', 'Manager markup %'],
-  ['meal', 'Meal RM/worker/day'], ['mkMeal', 'Meal markup %'], ['gw', 'GW cost RM/abseiler/day'], ['mkGw', 'GW markup %'],
-  ['rope', 'Rope access RM/abseiler/day'], ['mkRope', 'Rope access markup %'], ['insYr', 'Insurance RM/year'], ['mkIns', 'Insurance markup %'],
-  ['range', 'Upper range % on days'], ['sst', 'SST %']
-];
 // Typical footprint of one tower (m) and floor height. Starting guesses: refine from exported real jobs.
 var TYPES = {
   condo:    ['Condo', 35, 25, '3.0'],
@@ -467,16 +443,6 @@ function costLines(d) {
   L.push(['Insurance', CFG.insYr / 12 / 30 * d, CFG.mkIns]);
   return L;
 }
-function drawCostTable() {
-  var box = $('costTbl'); if (!box) return;
-  if (!R) { box.innerHTML = '<div class="hint">Complete an estimate first.</div>'; return; }
-  var L = costLines(R.days), t = sumLines(L);
-  box.innerHTML = '<table><tr><th>Item (' + R.days + ' days)</th><th class="n">Total cost</th><th class="n">Markup</th><th class="n">Quoted</th></tr>' +
-    L.filter(function (l) { return l[1] > 0; }).map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="n">' + rm2(l[1]) + '</td><td class="n">' + l[2] + '%</td><td class="n">' + rm2(l[1] * (1 + l[2] / 100)) + '</td></tr>'; }).join('') +
-    '<tr><td><b>Total</b></td><td class="n"><b>' + rm2(t.cost) + '</b></td><td class="n">' + Math.round((t.price - t.cost) / t.price * 1000) / 10 + '%</td><td class="n"><b>' + rm2(t.price) + '</b></td></tr>' +
-    '<tr><td>SST (' + CFG.sst + '%)</td><td></td><td></td><td class="n">' + rm2(t.price * CFG.sst / 100) + '</td></tr>' +
-    '<tr><td><b>Total after tax</b></td><td></td><td></td><td class="n"><b>' + rm2(t.price * (1 + CFG.sst / 100)) + '</b></td></tr></table>';
-}
 function sumLines(L) { var c = 0, q = 0; L.forEach(function (l) { c += l[1]; q += l[1] * (1 + l[2] / 100); }); return { cost: c, price: q }; }
 function core(level, a) {
   var hrs = 0;
@@ -513,10 +479,9 @@ function calc() {
   var bud = num('budget'), bt;
   if (!(bud > 0)) bt = tile('', 'Client budget', '—', 'Not entered');
   else if (R.hi <= bud) bt = tile('good', 'Client budget', 'Fits', rm(bud));
-  else if (R.lo <= bud) bt = tile('warn', 'Client budget', 'Tight', rm(bud) + ' is inside the range');
-  else bt = tile('bad', 'Client budget', 'Over', rm(bud) + ' is below the range');
+  else bt = tile('bad', 'Client budget', 'Over', rm(bud) + ' is below the estimate');
   $('result').innerHTML = '<div class="tiles">' +
-    tile('main wide', 'Indicative price · before SST', 'RM ' + kk(R.lo) + ' – ' + kk(R.hi), rm(R.lo) + ' to ' + rm(R.hi) + ' · ' + (S.scope.clean ? LEVEL[S.level][0] + ' level' : 'Inspection only')) +
+    tile('main wide', 'Estimated price · before SST', rm(R.hi), 'Rough estimate, safe side · ' + (S.scope.clean ? LEVEL[S.level][0] + ' level' : 'Inspection only')) +
     tile('', 'Working days', R.days + '–' + R.daysHi, crewText()) +
     tile(S.typical ? 'warn' : '', 'Façade area', Math.round(a).toLocaleString('en-MY') + ' sqm', S.mode === 'known' ? 'Given' : S.typical ? 'Typical size, measure to confirm' : 'Measured') +
     bt.replace('class="tile ', 'class="tile wide ') + '</div>' +
@@ -527,12 +492,11 @@ function calc() {
     // A level "fits" only when the top of its range is within budget.
     var fits = Object.keys(LEVEL).filter(function (k) { return core(k, a).hi <= b; });
     if (fits.indexOf(S.level) >= 0) fit = '<div class="msg good">Fits the budget at ' + LEVEL[S.level][0] + ' level.</div>';
-    else if (R.lo <= b) fit = '<div class="msg warn">Tight: the budget sits inside the ' + LEVEL[S.level][0] + ' range. Only works if the job runs at the fast end.</div>';
-    else if (fits.length) fit = '<div class="msg warn">Over budget at ' + LEVEL[S.level][0] + '. Would fit at: ' + fits.map(function (k) { return LEVEL[k][0] + ' (from ' + rm(core(k, a).lo) + ')'; }).join(', ') + '.</div>';
+    else if (fits.length) fit = '<div class="msg warn">Over budget at ' + LEVEL[S.level][0] + '. Would fit at: ' + fits.map(function (k) { return LEVEL[k][0] + ' (' + rm(core(k, a).hi) + ')'; }).join(', ') + '.</div>';
     else fit = '<div class="msg bad">Below even the Budget level (from ' + rm(core('budget', a).lo) + '). Coordinator to review scope.</div>';
   }
   $('fit').innerHTML = fit;
-  $('fbt').innerHTML = '<b>' + R.days + '–' + R.daysHi + ' days</b> · ' + rm(R.lo) + '–' + Math.round(R.hi / 1000) + 'k';
+  $('fbt').innerHTML = '<b>' + R.days + '–' + R.daysHi + ' days</b> · ' + rm(R.hi);
   $('fb').hidden = false;
 }
 
@@ -601,9 +565,6 @@ function syncSegs() {
   $('m-known').hidden = S.mode !== 'known';
   $('fhOther').hidden = S.fh !== 'other';
 }
-function drawAdv() {
-  $('adv').innerHTML = ADV.map(function (x) { return '<div><label for="cfg_' + x[0] + '">' + x[1] + '</label><input id="cfg_' + x[0] + '" data-cfg="' + x[0] + '" type="number" inputmode="decimal" value="' + CFG[x[0]] + '"></div>'; }).join('');
-}
 function drawThumbs() {
   $('thumbs').innerHTML = '';
   photos.forEach(function (f, i) {
@@ -627,12 +588,10 @@ document.addEventListener('click', function (e) {
     syncSegs(); if (S.fh === 'other' && b.dataset.v === 'other') $('fhOther').focus(); calc(); }
 });
 document.addEventListener('input', function (e) {
-  var k = e.target.dataset.cfg;
-  if (k) { var v = parseFloat(e.target.value); if (isFinite(v) && v >= 0) CFG[k] = v; }
   if (e.target.id === 'staff' || e.target.id === 'staffTitle' || e.target.id === 'staffPhone') store('se_' + e.target.id, e.target.value);
   if (e.target.id === 'w' || e.target.id === 'd') S.typical = false;
   if (e.target.id === 'proj' || e.target.id === 'loc') updMaps();
-  if (!e.target.closest('#rows')) { calc(); if (k) drawCostTable(); }
+  if (!e.target.closest('#rows')) calc();
 });
 $('rows').addEventListener('input', function (e) {
   var r = rows[+e.target.closest('.row').dataset.i];
@@ -687,13 +646,13 @@ function summary() {
     L.push('Area = ' + Math.round(R.area).toLocaleString('en-MY') + ' sqm (' + size + ')');
     L.push('Surfaces = ' + rows.map(function (r) { return SURF[r.s] + ' ' + r.p + '% (' + (r.c === 'severe' ? 'Severe' : 'Normal') + ')'; }).join(', '));
     if (S.scope.clean) L.push('Cleaning level = ' + LEVEL[S.level][0]);
-    L.push('Est. price = ' + rm(R.lo) + ' – ' + rm(R.hi) + ' (before SST)');
+    L.push('Estimate given to client = ' + rm(R.hi) + ' (before SST)');
   } else L.push('Estimate incomplete: size, surfaces or scope missing.');
   if (R) {
     var q = function (n) { var it = S.items.filter(function (i) { return i.n === n; }); return it.reduce(function (t, i) { return t + (+i.q || 0); }, 0); };
     var lump = function (n) { return S.items.filter(function (i) { return i.n === n; }).reduce(function (t, i) { return t + (+i.q || 0) * (+i.p || 0); }, 0); };
     L.push('');
-    L.push('— For costing sheet —');
+    L.push('— For costing sheet (key in Excel) —');
     L.push('Total Days = ' + R.days + ' (From Calculator; up to ' + R.daysHi + ')');
     L.push('Manpower (pax) = ' + S.ab + ' · Helper = ' + S.he + ' · Supervisor = ' + S.sup);
     L.push('Skylift 25m = ' + q('Skylift 25m') + ' days · Skylift 20m = ' + q('Skylift 20m') + ' days');
@@ -703,7 +662,6 @@ function summary() {
     L.push('Cleaning Tools = RM' + lump('Cleaning Tools') + ' · Transport = RM' + lump('Transport') + ' · Reports = RM' + lump('Reports & Paper Work'));
     var extra = S.items.filter(function (i) { return ['Power Lemon', 'Oilift', 'Impacto', 'Skylift 25m', 'Skylift 20m', 'Accommodation', 'Scaffolding 4.5 steps', 'Cleaning Tools', 'Transport', 'Reports & Paper Work'].indexOf(i.n) < 0 && +i.q > 0; });
     if (extra.length) L.push('Other: ' + extra.map(itemLine).join(' · '));
-    L.push('App costing at ' + R.days + ' days: cost ' + rm2(R.cost) + ' · quoted ' + rm2(R.exact) + ' (' + Math.round((R.exact - R.cost) / R.exact * 1000) / 10 + '% margin)');
   }
   L.push('');
   L.push('Ref ' + ref + ' · ' + new Date().toLocaleDateString('en-MY') + (v('staff') ? ' · by ' + v('staff') : ''));
@@ -714,6 +672,30 @@ function summary() {
   if (v('cmgmt') || v('cname') || v('cphone')) L.push('Contact: ' + [v('cmgmt'), v('cname'), v('cphone')].filter(Boolean).join(' · '));
   if (v('notes')) L.push('Notes: ' + v('notes'));
   if (photos.length) L.push('Photos: ' + photos.length + ' attached');
+  return L.join('\n');
+}
+// Group version: same job details, no RM figures anywhere (other people are in the group)
+function groupSummary() {
+  var v = function (id) { return $(id).value.trim(); };
+  var L = [];
+  L.push('Quotation For ' + (v('proj') || 'Unnamed building') + (v('loc') ? ', ' + v('loc') : ''));
+  L.push(scopeText() + (S.scope.clean && S.scope.leak ? ' (inspection FOC)' : ''));
+  if (R) L.push('Total Days = ' + R.days + '–' + R.daysHi + ' hari');
+  L.push('Manpower = ' + (S.ab + S.he) + 'pax + ' + S.sup + 'supervisor');
+  L.push('Method = ' + (S.rope ? 'Rope Access' : S.items.filter(function (i) { return i.k === 'equip' && +i.q > 0; }).map(function (i) { return i.n; }).join(', ') || '—'));
+  var qty = S.items.filter(function (i) { return +i.q > 0 && i.u !== 'lot'; }), lots = S.items.filter(function (i) { return +i.q > 0 && i.u === 'lot'; });
+  qty.forEach(function (i) { L.push(itemLine(i)); });
+  if (lots.length) L.push('Also: ' + lots.map(function (i) { return i.n; }).join(', '));
+  if (R) {
+    L.push('Area = ' + Math.round(R.area).toLocaleString('en-MY') + ' sqm' + (S.typical ? ' (typical size, not measured)' : ''));
+    L.push('Surfaces = ' + rows.map(function (r) { return SURF[r.s] + ' ' + r.p + '% (' + (r.c === 'severe' ? 'Severe' : 'Normal') + ')'; }).join(', '));
+  }
+  var ck = CHECKS.filter(function (c) { return S[c[0]]; }).map(function (c) { return c[1] + ': ' + S[c[0]]; });
+  if (ck.length) L.push(ck.join(' · '));
+  if (v('hours')) L.push('Working hours: ' + v('hours'));
+  if (v('notes')) L.push('Notes: ' + v('notes'));
+  L.push('');
+  L.push('Costing sent to coordinator separately · Ref ' + ref + (v('staff') ? ' · by ' + v('staff') : ''));
   return L.join('\n');
 }
 async function send() {
@@ -747,7 +729,7 @@ function saveDraft() {
   var a = getDrafts(), old = a.filter(function (x) { return x.ref === ref; })[0] || {};
   a = a.filter(function (x) { return x.ref !== ref; });
   a.unshift({ ref: ref, t: old.t || Date.now(), staff: $('staff').value, f: f, S: S, rows: rows,
-    out: R ? { area: Math.round(R.area), days: R.days, daysHi: R.daysHi, lo: R.lo, hi: R.hi, cost: Math.round(R.cost) } : null,
+    out: R ? { area: Math.round(R.area), days: R.days, daysHi: R.daysHi, lo: R.lo, hi: R.hi } : null,
     cfg: Object.assign({}, CFG), act: old.act || { outcome: 'Pending', po: '', days: '', cost: '' } });
   var ok = putDrafts(a); drawDrafts(); return ok;
 }
@@ -760,7 +742,7 @@ function drawDrafts() {
     x.act = x.act || { outcome: 'Pending', po: '', days: '', cost: '' };
     var row = el('div', 'dr'), head = el('div', 'drh'), t = el('div'), bt = el('div');
     t.textContent = (x.f.proj || 'Unnamed') + ' · ' + x.ref + ' · ' + new Date(x.t).toLocaleDateString('en-MY') +
-      (x.out ? ' · ' + x.out.days + '–' + x.out.daysHi + ' days · ' + rm(x.out.lo) + '–' + Math.round(x.out.hi / 1000) + 'k' : '');
+      (x.out ? ' · ' + x.out.days + '–' + x.out.daysHi + ' days · ' + rm(x.out.hi) : '');
     var o = el('button', 'lnk'); o.style.color = 'var(--ac)'; o.textContent = 'Open'; o.onclick = function () { load(x); };
     var d = el('button', 'lnk'); d.textContent = 'Delete'; d.onclick = function () { if (confirm('Delete this estimate?')) { a.splice(i, 1); putDrafts(a); drawDrafts(); } };
     bt.append(o, d); head.append(t, bt); row.append(head);
@@ -779,7 +761,7 @@ $('save').onclick = function () { $('actMsg').textContent = saveDraft() ? 'Saved
 function csvCell(v) { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function toCSV(a) {
   var H = ['ref', 'date', 'staff', 'building', 'client_company', 'location', 'contact', 'phone', 'size_mode', 'building_type', 'size_source', 'towers', 'floors', 'floor_h_m', 'width_m', 'depth_m', 'not_cleaned_pct', 'area_sqm',
-    'scope', 'surfaces', 'level', 'abseilers', 'helpers', 'supervisors', 'items', 'est_days_low', 'est_days_high', 'est_cost_rm', 'price_low_rm', 'price_high_rm', 'client_budget_rm',
+    'scope', 'surfaces', 'level', 'abseilers', 'helpers', 'supervisors', 'items', 'est_days_low', 'est_days_high', 'estimate_rm', 'client_budget_rm',
     'roof_anchors', 'gondola_bmu', 'weekend_work', 'traffic_control', 'working_hours', 'notes', 'outcome', 'po_value_rm', 'actual_days', 'actual_cost_rm',
     'speeds_glass_panel_mixed_concrete_louvers', 'level_factors_detailed_budget', 'severe_factor', 'abseiler_rate_rm'];
   return [H.join(',')].concat(a.map(function (x) {
@@ -787,7 +769,7 @@ function toCSV(a) {
     return [x.ref, new Date(x.t).toISOString().slice(0, 10), x.staff, f.proj, f.cmgmt, f.loc, f.cname, f.cphone, s.mode, s.btype ? TYPES[s.btype][0] : '', s.mode === 'known' ? 'given' : s.typical ? 'typical' : 'measured', f.towers, f.floors, s.fh === 'other' ? f.fhOther : s.fh, f.w, f.d, f.ded, o.area,
       s.scope ? [s.scope.clean ? 'cleaning' : '', s.scope.leak ? 'leak inspection' : ''].filter(Boolean).join(' + ') : 'cleaning',
       x.rows.map(function (r) { return r.s + ' ' + r.p + '% ' + r.c; }).join('; '), s.level, s.ab || c.ab, s.he != null ? s.he : c.he, s.sup || 1,
-      (s.items || []).map(function (i) { return i.n + ' ' + i.q + ' ' + i.u + ' @' + i.p; }).join('; '), o.days, o.daysHi, o.cost, o.lo, o.hi, f.budget,
+      (s.items || []).map(function (i) { return i.n + ' ' + i.q + ' ' + i.u + ' @' + i.p; }).join('; '), o.days, o.daysHi, o.hi, f.budget,
       s.anchors, s.bmu, s.weekend, s.traffic, f.hours, f.notes, k.outcome, k.po, k.days, k.cost,
       [c.sp_glass, c.sp_panel, c.sp_mixed, c.sp_concrete, c.sp_louvers].join('/'), [c.lv_detailed, c.lv_budget].join('/'), c.severe, c.rAb].map(csvCell).join(',');
   })).join('\r\n');
@@ -863,10 +845,10 @@ function quoteHTML() {
     row('Equipment Applied', '<b>' + ['Rope Access'].concat(S.items.filter(function (i) { return i.k === 'equip' && +i.q > 0; }).map(function (i) { return esc(i.n); })).join(', ') + '</b>') +
     row('Scope of Supply', '<b>Labour, Wet &amp; Dry-Cleaning Tools, Chemicals</b><br><i>* Method of statement will be provided once receive official Purchase Order</i>') +
     row('Manpower', (S.ab + S.he) + ' Pax + ' + S.sup + ' Supervisor') +
-    row('Estimated Duration', R.days + ' – ' + R.daysHi + ' working days (excluding weather delays)') +
-    row('Quoted Price', rm2(q.lo) + ' – ' + rm2(q.hi)) +
-    row('SST' + CFG.sst + '%', rm2(q.sLo) + ' – ' + rm2(q.sHi)) +
-    row('Total Cost', rm2(q.tLo) + ' – ' + rm2(q.tHi), true) + '</table>' +
+    row('Estimated Duration', 'Up to ' + R.daysHi + ' working days (excluding weather delays)') +
+    row('Quoted Price', rm2(q.hi)) +
+    row('SST' + CFG.sst + '%', rm2(q.sHi)) +
+    row('Total Cost', rm2(q.tHi), true) + '</table>' +
     '<div class="budg">Budgetary quotation for planning purposes. Not a final offer.</div>' +
     '<p style="margin-bottom:2px">Note:</p><ol>' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ol>' +
     '<p>We look forward to receiving your favorable response to our proposal. Should you have any further clarification, please do not hesitate to contact the undersigned.</p><p>Thank You.</p>' +
@@ -878,10 +860,10 @@ function quoteText() {
     scopeText() + ' at ' + q.bld + (q.loc ? ', ' + q.loc : '') + (S.scope.clean && S.scope.leak ? ' (leak inspection free of charge)' : ''),
     'Approx. ' + q.area + ' sqm' + (q.size ? ' · ' + q.size : '') + ' · ' + ['rope access'].concat(S.items.filter(function (i) { return i.k === 'equip' && +i.q > 0; }).map(function (i) { return i.n; })).join(', '),
     'Manpower: ' + crewText() + (S.scope.clean ? ' · Cleaning standard: ' + LEVEL[S.level][0] : ''),
-    'Estimated duration: ' + R.days + '–' + R.daysHi + ' working days', '',
-    'Quoted price: ' + rm2(q.lo) + ' – ' + rm2(q.hi),
-    'SST ' + CFG.sst + '%: ' + rm2(q.sLo) + ' – ' + rm2(q.sHi),
-    'Total: ' + rm2(q.tLo) + ' – ' + rm2(q.tHi), '',
+    'Estimated duration: up to ' + R.daysHi + ' working days', '',
+    'Quoted price: ' + rm2(q.hi),
+    'SST ' + CFG.sst + '%: ' + rm2(q.sHi),
+    'Total: ' + rm2(q.tHi), '',
     'Budgetary quotation, subject to site survey and our official quotation. Valid 3 months.',
     'Prepared by: ' + [q.staff, q.title, q.phone].filter(Boolean).join(' · ')].join('\n');
 }
@@ -904,13 +886,27 @@ $('qShare').onclick = async function () {
   try { if (navigator.share) await navigator.share({ title: 'Budgetary quotation', text: t }); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch (e) {}
 };
 
+// ---------- Post to Teams (laptop browsers: Microsoft's Share to Teams supports desktop Edge and Chrome only) ----------
+function postTeams(text, m) {
+  try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}
+  var href = /^https?:/.test(location.href) ? location.href.split('#')[0] : 'https://wgncuio-ai.github.io/highrise-calculator/';
+  var w = window.open('https://teams.microsoft.com/share?href=' + encodeURIComponent(href) + '&msgText=' + encodeURIComponent(text) + '&preview=false', 'teamsShare', 'width=720,height=640');
+  if (m) m.textContent = w ? 'Choose the channel or chat in the Teams window. The text is also copied: paste it if the line breaks look wrong.' : 'Pop-up blocked. Allow pop-ups for this page, or paste the copied text into Teams.';
+}
+$('teams').onclick = async function () {
+  saveDraft();
+  var t = groupSummary();
+  if (window.matchMedia('(pointer:fine)').matches || !navigator.share) { postTeams(t, $('actMsg')); return; }
+  try { await navigator.clipboard.writeText(t); } catch (e) {}
+  try { await navigator.share({ title: 'Site visit ' + ref, text: t }); $('actMsg').textContent = 'Posted without RM figures. Send the costing to the coordinator privately.'; } catch (e) {}
+};
+
 // ---------- tabs ----------
 function showTab(t) {
   document.body.dataset.view = t;
   document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
   document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== t; });
   if (t === 'overview') drawOverview();
-  if (t === 'rates') drawCostTable();
   window.scrollTo({ top: 0 });
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
@@ -926,12 +922,12 @@ function drawOverview() {
   var a = ovPeriod === 'all' ? all : all.filter(function (x) { var d = new Date(x.t); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
   var st = function (x) { return (x.act && x.act.outcome) || 'Pending'; };
   var won = a.filter(function (x) { return st(x) === 'Won'; }), lost = a.filter(function (x) { return st(x) === 'Lost'; });
-  var quoted = a.reduce(function (s, x) { return s + (x.out.lo + x.out.hi) / 2; }, 0);
+  var quoted = a.reduce(function (s, x) { return s + x.out.hi; }, 0);
   var wonPO = won.reduce(function (s, x) { return s + (parseFloat(x.act.po) || 0); }, 0);
   var tile = function (cls, l, v, sub) { return '<div class="tile ' + cls + '"><div class="tl">' + l + '</div><div class="tv">' + v + '</div><div class="ts">' + sub + '</div></div>'; };
   $('ovTiles').innerHTML =
     tile('', 'Site estimates', a.length, ovPeriod === 'all' ? 'all time' : 'this month') +
-    tile('', 'Estimated value', 'RM ' + Math.round(quoted / 1000) + 'k', 'midpoint of ranges') +
+    tile('', 'Estimated value', 'RM ' + Math.round(quoted / 1000) + 'k', 'sum of estimates') +
     tile(won.length ? 'good' : '', 'Won', won.length + ' / ' + (won.length + lost.length), (won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) + '% win rate' : 'no decisions yet') + ' · ' + (a.length - won.length - lost.length) + ' open') +
     tile('', 'Won PO value', 'RM ' + Math.round(wonPO / 1000) + 'k', won.length ? won.length + ' job' + (won.length > 1 ? 's' : '') : '—');
 
@@ -949,7 +945,7 @@ function drawOverview() {
   }).join('') + '</table>' : '<div class="hint">No actual days entered yet. Fill them in under Saved after each job.</div>';
 
   var by = {};
-  a.forEach(function (x) { var n = x.staff || '(no name)'; by[n] = by[n] || { n: 0, w: 0, v: 0 }; by[n].n++; by[n].v += (x.out.lo + x.out.hi) / 2; if (st(x) === 'Won') by[n].w++; });
+  a.forEach(function (x) { var n = x.staff || '(no name)'; by[n] = by[n] || { n: 0, w: 0, v: 0 }; by[n].n++; by[n].v += x.out.hi; if (st(x) === 'Won') by[n].w++; });
   var names = Object.keys(by), esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
   $('ovStaff').innerHTML = names.length ? '<table><tr><th>Name</th><th class="n">Estimates</th><th class="n">Won</th><th class="n">Est. value</th></tr>' + names.map(function (n) {
     return '<tr><td>' + esc(n) + '</td><td class="n">' + by[n].n + '</td><td class="n">' + by[n].w + '</td><td class="n">RM ' + Math.round(by[n].v / 1000) + 'k</td></tr>';
@@ -960,7 +956,7 @@ function drawOverview() {
 fresh();
 $('ref').textContent = ref;
 ['staff', 'staffTitle', 'staffPhone'].forEach(function (id) { $(id).value = store('se_' + id) || ''; });
-drawRows(); drawChecks(); drawAdv(); drawDrafts(); syncSegs(); updMaps(); placeDrawing(); calc(); showTab('estimate');
+drawRows(); drawChecks(); drawDrafts(); syncSegs(); updMaps(); placeDrawing(); calc(); showTab('estimate');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>
