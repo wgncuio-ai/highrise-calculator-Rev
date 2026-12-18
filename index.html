@@ -112,6 +112,16 @@ body:not([data-view=estimate]) #fb{display:none!important}
 .sheet .budg{border:1px solid #b45309;background:#fff6e5;color:#7a3a05;padding:7px 9px;margin:10px 0;font-size:12px}
 @media (max-width:600px){.sheet{margin:8px;padding:16px 14px;font-size:11.5px}.sheet .qh img{width:110px}.sheet td:first-child{width:36%}}
 @page{size:A4;margin:12mm}
+@media print{
+  :root{color-scheme:light;--bg:#fff;--bg2:#fff;--card:#fff;--soft:#f7f9fa;--line:#d5dde2;--tx:#111;--mut:#555;--hd:#14515c;--ok:#2f7d4f;--okl:#e8f5ec;--wn:#b45309;--wnl:#fff6e5;--rd:#b42318;--rdl:#fdecea}
+  html,body[data-view=overview]:not(.quote-open){background:#fff!important;padding:0}
+  body[data-view=overview]:not(.quote-open) .wrap{display:block!important;max-width:none;padding:0}
+  body[data-view=overview]:not(.quote-open) .tabs,body[data-view=overview]:not(.quote-open) .ovbar,body[data-view=overview]:not(.quote-open) [data-pane]:not([data-pane=overview]),body[data-view=overview]:not(.quote-open) .hero .sub,body[data-view=overview]:not(.quote-open) .hero .ref{display:none!important}
+  body[data-view=overview]:not(.quote-open) [data-pane=overview]{display:block!important}
+  body[data-view=overview]:not(.quote-open) .card{box-shadow:none;border:0;padding:0}
+  body[data-view=overview]:not(.quote-open) .ovt{grid-template-columns:repeat(4,1fr)}
+  body[data-view=overview]:not(.quote-open) table{font-size:11px}
+}
 @media print{.wrap,#fb,.qbar{display:none!important}#qv{position:static;background:#fff;overflow:visible}.sheet{box-shadow:none;margin:0;max-width:none;padding:0;font-size:11.5px}body{background:#fff;padding:0}}
 .bld{margin-top:10px;background:linear-gradient(var(--acl),var(--card));border:1px solid var(--line);border-radius:14px;padding:8px}
 .bld svg{display:block;width:100%;height:auto;max-height:360px}
@@ -264,10 +274,14 @@ body:not([data-view=estimate]) #fb{display:none!important}
 
   <div data-pane="overview" hidden>
   <section class="card">
-    <h2>Overview</h2>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-      <div class="seg" id="ovPeriod" style="flex:none"><button data-p="month" class="on">This month</button><button data-p="all">All time</button></div>
+    <h2 id="ovTitle">Overview</h2>
+    <div class="ovbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <div class="seg" id="ovPeriod" style="flex:none"><button data-p="month" class="on">This month</button><button data-p="last">Last month</button><button data-p="all">All time</button></div>
       <span class="hint" style="margin:0">From estimates saved on this device.</span>
+    </div>
+    <div class="ovbar acts" style="margin:0 0 14px">
+      <button class="btn plain" id="ovPdf">Save report as PDF</button>
+      <button class="btn plain" id="ovCsv">Export to Excel (CSV)</button>
     </div>
     <div class="ovt" id="ovTiles"></div>
     <h2 style="margin-top:6px">Estimate accuracy</h2>
@@ -275,6 +289,8 @@ body:not([data-view=estimate]) #fb{display:none!important}
     <div id="ovAcc"></div>
     <h2 style="margin-top:16px">By salesperson</h2>
     <div id="ovStaff"></div>
+    <h2 style="margin-top:16px">Estimates in this period</h2>
+    <div id="ovList" style="overflow-x:auto"></div>
   </section>
   </div>
 
@@ -876,9 +892,10 @@ $('quote').onclick = function () {
   if (!R) { $('actMsg').textContent = 'Complete the building size and surfaces first.'; return; }
   if (!$('proj').value.trim()) { $('actMsg').textContent = 'Enter the building name in step 1 first.'; $('proj').focus(); return; }
   $('sheet').innerHTML = quoteHTML(); $('qv').hidden = false; document.body.style.overflow = 'hidden'; $('qv').scrollTop = 0;
+  document.body.classList.add('quote-open');
   markQuoted();
 };
-$('qClose').onclick = function () { $('qv').hidden = true; document.body.style.overflow = ''; };
+$('qClose').onclick = function () { $('qv').hidden = true; document.body.style.overflow = ''; document.body.classList.remove('quote-open'); };
 $('qPrint').onclick = function () { window.print(); };
 $('qShare').onclick = async function () {
   var t = quoteText();
@@ -887,18 +904,34 @@ $('qShare').onclick = async function () {
 };
 
 // ---------- Post to Teams (laptop browsers: Microsoft's Share to Teams supports desktop Edge and Chrome only) ----------
-function postTeams(text, m) {
-  try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}
+// Teams' share link only takes a short line and no attachments, so the full post goes by clipboard
+// and photos are downloaded for the user to drag in.
+async function postTeams(text, m) {
+  var copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
   var href = /^https?:/.test(location.href) ? location.href.split('#')[0] : 'https://wgncuio-ai.github.io/highrise-calculator/';
-  var w = window.open('https://teams.microsoft.com/share?href=' + encodeURIComponent(href) + '&msgText=' + encodeURIComponent(text) + '&preview=false', 'teamsShare', 'width=720,height=640');
-  if (m) m.textContent = w ? 'Choose the channel or chat in the Teams window. The text is also copied: paste it if the line breaks look wrong.' : 'Pop-up blocked. Allow pop-ups for this page, or paste the copied text into Teams.';
+  var first = 'Site visit: ' + ($('proj').value.trim() || 'building') + ' · Ref ' + ref;
+  var w = window.open('https://teams.microsoft.com/share?href=' + encodeURIComponent(href) + '&msgText=' + encodeURIComponent(first) + '&preview=false', 'teamsShare', 'width=720,height=640');
+  photos.forEach(function (f) { var u = URL.createObjectURL(f), l = el('a'); l.href = u; l.download = f.name; document.body.append(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000); });
+  if (!m) return;
+  if (!w) { m.textContent = 'Pop-up blocked. Allow pop-ups for this page and try again.' + (copied ? ' The full details are already copied.' : ''); return; }
+  m.textContent = (copied ? 'Full details copied: click in the Teams message box and press Ctrl+V to paste them, then pick the channel.' : 'Could not copy automatically. Use the text below.') +
+    (photos.length ? ' ' + photos.length + ' photo' + (photos.length > 1 ? 's were' : ' was') + ' downloaded: drag ' + (photos.length > 1 ? 'them' : 'it') + ' into the Teams post.' : '');
 }
 $('teams').onclick = async function () {
   saveDraft();
-  var t = groupSummary();
-  if (window.matchMedia('(pointer:fine)').matches || !navigator.share) { postTeams(t, $('actMsg')); return; }
+  var t = groupSummary(), m = $('actMsg');
+  if (window.matchMedia('(pointer:fine)').matches || !navigator.share) { postTeams(t, m); return; }
   try { await navigator.clipboard.writeText(t); } catch (e) {}
-  try { await navigator.share({ title: 'Site visit ' + ref, text: t }); $('actMsg').textContent = 'Posted without RM figures. Send the costing to the coordinator privately.'; } catch (e) {}
+  try {
+    if (photos.length && navigator.canShare && navigator.canShare({ files: photos })) {
+      await navigator.share({ title: 'Site visit ' + ref, text: t, files: photos });
+      m.textContent = 'Shared with photos. The details are also copied: paste them if Teams only posted the photos.';
+    } else {
+      await navigator.share({ title: 'Site visit ' + ref, text: t });
+      m.textContent = 'Posted without RM figures.' + (photos.length ? ' Photos could not be attached from this phone: add them in the post.' : '');
+    }
+  } catch (e) {}
 };
 
 // ---------- tabs ----------
@@ -917,16 +950,26 @@ $('ovPeriod').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return; ovPeriod = b.dataset.p;
   this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawOverview();
 });
+function periodDrafts() {
+  var now = new Date(), m = now.getMonth(), y = now.getFullYear();
+  if (ovPeriod === 'last') { m--; if (m < 0) { m = 11; y--; } }
+  return getDrafts().filter(function (x) { if (!x.out) return false; if (ovPeriod === 'all') return true; var d = new Date(x.t); return d.getMonth() === m && d.getFullYear() === y; });
+}
+function periodLabel() {
+  if (ovPeriod === 'all') return 'All time';
+  var d = new Date(); if (ovPeriod === 'last') d.setDate(0);
+  return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
 function drawOverview() {
-  var now = new Date(), all = getDrafts().filter(function (x) { return x.out; });
-  var a = ovPeriod === 'all' ? all : all.filter(function (x) { var d = new Date(x.t); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+  var a = periodDrafts(), label = periodLabel();
+  $('ovTitle').textContent = 'Sales report · ' + label;
   var st = function (x) { return (x.act && x.act.outcome) || 'Pending'; };
   var won = a.filter(function (x) { return st(x) === 'Won'; }), lost = a.filter(function (x) { return st(x) === 'Lost'; });
   var quoted = a.reduce(function (s, x) { return s + x.out.hi; }, 0);
   var wonPO = won.reduce(function (s, x) { return s + (parseFloat(x.act.po) || 0); }, 0);
   var tile = function (cls, l, v, sub) { return '<div class="tile ' + cls + '"><div class="tl">' + l + '</div><div class="tv">' + v + '</div><div class="ts">' + sub + '</div></div>'; };
   $('ovTiles').innerHTML =
-    tile('', 'Site estimates', a.length, ovPeriod === 'all' ? 'all time' : 'this month') +
+    tile('', 'Site estimates', a.length, label) +
     tile('', 'Estimated value', 'RM ' + Math.round(quoted / 1000) + 'k', 'sum of estimates') +
     tile(won.length ? 'good' : '', 'Won', won.length + ' / ' + (won.length + lost.length), (won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) + '% win rate' : 'no decisions yet') + ' · ' + (a.length - won.length - lost.length) + ' open') +
     tile('', 'Won PO value', 'RM ' + Math.round(wonPO / 1000) + 'k', won.length ? won.length + ' job' + (won.length > 1 ? 's' : '') : '—');
@@ -950,7 +993,24 @@ function drawOverview() {
   $('ovStaff').innerHTML = names.length ? '<table><tr><th>Name</th><th class="n">Estimates</th><th class="n">Won</th><th class="n">Est. value</th></tr>' + names.map(function (n) {
     return '<tr><td>' + esc(n) + '</td><td class="n">' + by[n].n + '</td><td class="n">' + by[n].w + '</td><td class="n">RM ' + Math.round(by[n].v / 1000) + 'k</td></tr>';
   }).join('') + '</table>' : '<div class="hint">No estimates in this period.</div>';
+  $('ovList').innerHTML = a.length ? '<table><tr><th>Date</th><th>Building</th><th>Sales</th><th class="n">Days</th><th class="n">Estimate</th><th>Outcome</th><th class="n">PO value</th></tr>' + a.map(function (x) {
+    return '<tr><td>' + new Date(x.t).toLocaleDateString('en-GB') + '</td><td>' + esc(x.f.proj || 'Unnamed') + '<div class="hint" style="margin:0">' + esc(x.ref) + '</div></td><td>' + esc(x.staff || '') + '</td><td class="n">' + x.out.days + '–' + x.out.daysHi + '</td><td class="n">' + rm(x.out.hi) + '</td><td>' + esc(st(x)) + '</td><td class="n">' + (parseFloat(x.act && x.act.po) ? rm(parseFloat(x.act.po)) : '—') + '</td></tr>';
+  }).join('') + '</table>' : '<div class="hint">No estimates in this period.</div>';
 }
+
+$('ovPdf').onclick = function () {
+  // Phones open the print screen after this function returns, so nothing is undone here except the title, after printing.
+  drawOverview();
+  var t = document.title; document.title = 'Sales report - ' + periodLabel();
+  window.addEventListener('afterprint', function () { document.title = t; }, { once: true });
+  window.print();
+};
+$('ovCsv').onclick = function () {
+  var a = periodDrafts(); if (!a.length) { alert('No estimates in this period.'); return; }
+  var u = URL.createObjectURL(new Blob(['\ufeff' + toCSV(a)], { type: 'text/csv' })), l = el('a');
+  l.href = u; l.download = 'sales-report-' + periodLabel().toLowerCase().replace(/\s+/g, '-') + '.csv';
+  document.body.append(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+};
 
 // ---------- start ----------
 fresh();
