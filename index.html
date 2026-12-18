@@ -73,6 +73,14 @@ td.n,th.n{text-align:right}
 .thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--rd);color:#fff;cursor:pointer}
 .dr{padding:10px 0;border-bottom:1px solid var(--line)}
 .drh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
+.it{display:grid;grid-template-columns:minmax(0,1.6fr) 70px 70px 90px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.it input{min-height:40px;padding:6px 8px;font-size:.88rem}
+@media (max-width:600px){.it{grid-template-columns:1fr 1fr 1fr 30px;padding:6px 0;border-bottom:1px solid var(--line)}.it input[data-f=n]{grid-column:1/-1;font-weight:600}.it.hint{display:none}.it label{margin:0}}
+.crow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.crow .st{display:flex;align-items:center;gap:6px}
+.crow .st button{width:42px;height:42px;border-radius:10px;border:1px solid var(--inb);background:var(--in);color:var(--tx);font-size:1.2rem;cursor:pointer}
+.crow .st b{min-width:28px;text-align:center;font-size:1.1rem}
+#scopeSeg button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
 .act{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .act label{margin:0;font-weight:500;font-size:.76rem;color:var(--mut)}
 .act input,.act select{min-height:38px;padding:6px 8px;font-size:.88rem}
@@ -186,7 +194,9 @@ body:not([data-view=estimate]) #fb{display:none!important}
   </section>
 
   <section class="card">
-    <h2><span class="num">3</span> What surfaces?</h2>
+    <h2><span class="num">3</span> Scope &amp; surfaces</h2>
+    <div class="seg" id="scopeSeg"><button data-sc="clean">Façade cleaning</button><button data-sc="leak">Leak inspection</button></div>
+    <div class="hint" id="scopeHint" style="margin-bottom:10px"></div>
     <div id="rows"></div>
     <button class="btn" id="addRow">+ Add another surface</button>
     <div id="pctMsg"></div>
@@ -202,7 +212,16 @@ body:not([data-view=estimate]) #fb{display:none!important}
   </section>
 
   <section class="card">
-    <h2><span class="num">5</span> Site checklist</h2>
+    <h2><span class="num">5</span> Crew, equipment &amp; chemicals</h2>
+    <div id="crew"></div>
+    <label>Equipment, chemicals &amp; lump sums</label>
+    <div id="items"></div>
+    <div class="seg" id="addItem" style="margin-top:8px"></div>
+    <div id="itemMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span> Site checklist</h2>
     <div id="checks"></div>
     <label for="hours">Allowed working hours</label>
     <input id="hours" type="text" placeholder="e.g. 8am–6pm, no Sundays">
@@ -265,6 +284,11 @@ body:not([data-view=estimate]) #fb{display:none!important}
     <div class="hint">For coordinators. Changes here apply on this device until the page is reloaded. To change them for everyone, update the numbers in the file.</div>
     <div id="adv"></div>
   </section>
+  <section class="card">
+    <h2>Costing breakdown</h2>
+    <div class="hint" style="margin-bottom:6px">Current estimate at the low-end days, laid out like the coordinator's costing sheet.</div>
+    <div id="costTbl"></div>
+  </section>
   </div>
 </div>
 
@@ -291,18 +315,22 @@ var CFG = {
   sp_glass: 18.5, sp_panel: 40, sp_mixed: 39.44, sp_concrete: 27.8, sp_louvers: 18.6,
   severe: 0.81, lv_detailed: 0.8, lv_standard: 1, lv_budget: 1.25,
   shift: 6, rig: 1, hf: 0.83, ab: 3, he: 1,
-  salAb: 109, rope: 33, meal: 20, salHe: 109, mgmt: 433, transport: 26, other: 81,
-  insYr: 1300, tools: 500, chem: 0.30, margin: 21, range: 15, sst: 8
+  // Coordinator's costing sheet: rates and markup % per line
+  rAb: 155, rHe: 104.62, supMonth: 4400, mgrMonth: 8600, meal: 20, gw: 9.23, rope: 33, insYr: 1300,
+  mkAb: 40, mkHe: 40, mkSup: 30, mkMeal: 20, mkGw: 20, mkMgr: 20, mkRope: 25, mkIns: 20,
+  range: 15, sst: 8, sp_inspect: 69.6
 };
 var ADV = [
   ['sp_glass', 'Speed: glass (sqm/abseiler/hr)'], ['sp_panel', 'Speed: ACP panel'], ['sp_mixed', 'Speed: mixed'], ['sp_concrete', 'Speed: concrete'], ['sp_louvers', 'Speed: louvers'],
   ['severe', 'Severe condition factor'], ['lv_detailed', 'Detailed level factor'], ['lv_budget', 'Budget level factor'],
+  ['sp_inspect', 'Speed: leak inspection only'],
   ['shift', 'Shift hours / day'], ['rig', 'Rigging hours / day'], ['hf', 'Human factor (0–1)'],
-  ['ab', 'Abseilers'], ['he', 'Helpers'],
-  ['salAb', 'Abseiler salary RM/day'], ['rope', 'Rope access RM/abseiler/day'], ['meal', 'Meal RM/worker/day'], ['salHe', 'Helper salary RM/day'],
-  ['mgmt', 'Management + supervisor RM/day'], ['transport', 'Transport RM/day'], ['other', 'Other RM/day'],
-  ['insYr', 'Insurance RM/year'], ['tools', 'Tools RM/job'], ['chem', 'Chemicals RM/sqm'],
-  ['margin', 'Margin % on price'], ['range', 'Upper range % on days'], ['sst', 'SST %']
+  ['ab', 'Default abseilers (new jobs)'], ['he', 'Default helpers (new jobs)'],
+  ['rAb', 'Abseiler RM/day'], ['mkAb', 'Abseiler markup %'], ['rHe', 'Helper / cleaner RM/day'], ['mkHe', 'Helper markup %'],
+  ['supMonth', 'Supervisor RM/month'], ['mkSup', 'Supervisor markup %'], ['mgrMonth', 'Manager RM/month'], ['mkMgr', 'Manager markup %'],
+  ['meal', 'Meal RM/worker/day'], ['mkMeal', 'Meal markup %'], ['gw', 'GW cost RM/abseiler/day'], ['mkGw', 'GW markup %'],
+  ['rope', 'Rope access RM/abseiler/day'], ['mkRope', 'Rope access markup %'], ['insYr', 'Insurance RM/year'], ['mkIns', 'Insurance markup %'],
+  ['range', 'Upper range % on days'], ['sst', 'SST %']
 ];
 // Typical footprint of one tower (m) and floor height. Starting guesses: refine from exported real jobs.
 var TYPES = {
@@ -312,18 +340,32 @@ var TYPES = {
   office:   ['Office tower', 40, 40, '3.6'],
   lowrise:  ['Low-rise / podium', 60, 40, '4.0']
 };
+// Quick-add items. Unit price is editable on each job.
+// Same names, rates and markups as the coordinator's costing sheet.
+var ITEMS = [
+  ['Power Lemon', 'drum', 119, 'chem', 25], ['Oilift', 'drum', 100, 'chem', 25], ['Impacto', 'bottle', 75, 'chem', 25],
+  ['Scaffolding 4.5 steps', 'day', 0, 'equip', 25], ['Skylift 25m', 'day', 0, 'equip', 25], ['Skylift 20m', 'day', 800, 'equip', 25],
+  ['Cleaning Tools', 'lot', 300, 'lump', 25], ['Transport', 'lot', 500, 'lump', 25], ['MRT Worker', 'lot', 0, 'lump', 25],
+  ['Accommodation', 'night', 0, 'lump', 25], ['Reports & Paper Work', 'lot', 200, 'lump', 20], ['Covid Test', 'pax', 0, 'lump', 20],
+  ['Manager Allowance', 'day', 0, 'lump', 25], ['Other', 'lot', 0, 'lump', 25]
+];
+var IX = {}; ITEMS.forEach(function (t, i) { IX[t[0]] = i; });
+function newItem(i) { var t = ITEMS[i]; return { n: t[0], q: 1, u: t[1], p: t[2], k: t[3], m: t[4] }; }
 var FIELDS = ['proj', 'loc', 'cname', 'cphone', 'cmgmt', 'towers', 'floors', 'fhOther', 'w', 'd', 'ded', 'karea', 'budget', 'hours', 'notes'];
 
 var S, rows, photos = [], ref, R = null;
 
 function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
 function rm(n) { return 'RM ' + Math.round(n).toLocaleString('en-MY'); }
-function r500(n) { return Math.round(n / 500) * 500; }
+function r100(n) { return Math.round(n / 100) * 100; }
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return true; } catch (e) { return v === undefined ? null : false; } }
 
 function fresh() {
   S = { mode: 'measure', btype: '', typical: false, fh: '', unit: 'sqm', level: 'standard', anchors: '', bmu: '', weekend: '', traffic: '' };
   rows = [{ s: 'glass', p: 100, c: 'normal' }];
+  S.scope = { clean: true, leak: false }; S.ab = CFG.ab; S.he = CFG.he; S.sup = 1;
+  S.rope = true;
+  S.items = [newItem(IX['Power Lemon']), newItem(IX['Cleaning Tools']), newItem(IX['Transport']), newItem(IX['Reports & Paper Work'])];
   var t = new Date();
   ref = 'SE-' + String(t.getFullYear()).slice(2) + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
 }
@@ -384,8 +426,8 @@ function drawBuilding() {
     g += face(x0, 'L') + face(x0, 'R') + poly([[x0, 0, H], [x0 + W, 0, H], [x0 + W, D, H], [x0, D, H]], '#f1f5f7', stroke);
   }
   // abseilers on the first tower's front wall
-  for (var a = 0; a < CFG.ab; a++) {
-    var x = W * (a + 1) / (CFG.ab + 1), zp = H * (0.75 - 0.2 * (a % 3)), top = P(x, D, H), man = P(x, D, zp);
+  for (var a = 0; a < S.ab; a++) {
+    var x = W * (a + 1) / (S.ab + 1), zp = H * (0.75 - 0.2 * (a % 3)), top = P(x, D, H), man = P(x, D, zp);
     g += '<line x1="' + top[0] + '" y1="' + top[1] + '" x2="' + man[0] + '" y2="' + man[1] + '" stroke="#3b4a52" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     g += '<rect x="' + (man[0] - fs * 0.18) + '" y="' + man[1] + '" width="' + fs * 0.36 + '" height="' + fs * 0.55 + '" rx="' + fs * 0.1 + '" fill="#e8743b"/>';
     g += '<circle cx="' + man[0] + '" cy="' + man[1] + '" r="' + fs * 0.2 + '" fill="#f5b041"/>';
@@ -409,19 +451,45 @@ function drawBuilding() {
 }
 
 // ---------- the estimate ----------
+function itemsTotal() { return S.items.reduce(function (t, i) { return t + (+i.q || 0) * (+i.p || 0); }, 0); }
+// One line per row of the coordinator's sheet: [name, cost, markup %]
+function costLines(d) {
+  var L = [
+    [S.ab + ' Abseilers Cost', CFG.rAb * d * S.ab, CFG.mkAb],
+    [S.he + ' Helper Cost', CFG.rHe * d * S.he, CFG.mkHe],
+    [S.sup + ' Supervisor Cost', CFG.supMonth / 30 * d * S.sup, CFG.mkSup],
+    ['Meal Allowance', CFG.meal * d * (S.ab + S.he), CFG.mkMeal],
+    ['GW Cost', CFG.gw * d * S.ab, CFG.mkGw],
+    ['Manager Cost', CFG.mgrMonth / 30 * d, CFG.mkMgr],
+    ['Rope Access', S.rope ? CFG.rope * d * S.ab : 0, CFG.mkRope]
+  ];
+  S.items.forEach(function (i) { L.push([i.n + (i.u === 'lot' ? '' : ' (' + (+i.q || 0) + ' ' + i.u + ')'), (+i.q || 0) * (+i.p || 0), i.m != null ? +i.m : 25]); });
+  L.push(['Insurance', CFG.insYr / 12 / 30 * d, CFG.mkIns]);
+  return L;
+}
+function drawCostTable() {
+  var box = $('costTbl'); if (!box) return;
+  if (!R) { box.innerHTML = '<div class="hint">Complete an estimate first.</div>'; return; }
+  var L = costLines(R.days), t = sumLines(L);
+  box.innerHTML = '<table><tr><th>Item (' + R.days + ' days)</th><th class="n">Total cost</th><th class="n">Markup</th><th class="n">Quoted</th></tr>' +
+    L.filter(function (l) { return l[1] > 0; }).map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="n">' + rm2(l[1]) + '</td><td class="n">' + l[2] + '%</td><td class="n">' + rm2(l[1] * (1 + l[2] / 100)) + '</td></tr>'; }).join('') +
+    '<tr><td><b>Total</b></td><td class="n"><b>' + rm2(t.cost) + '</b></td><td class="n">' + Math.round((t.price - t.cost) / t.price * 1000) / 10 + '%</td><td class="n"><b>' + rm2(t.price) + '</b></td></tr>' +
+    '<tr><td>SST (' + CFG.sst + '%)</td><td></td><td></td><td class="n">' + rm2(t.price * CFG.sst / 100) + '</td></tr>' +
+    '<tr><td><b>Total after tax</b></td><td></td><td></td><td class="n"><b>' + rm2(t.price * (1 + CFG.sst / 100)) + '</b></td></tr></table>';
+}
+function sumLines(L) { var c = 0, q = 0; L.forEach(function (l) { c += l[1]; q += l[1] * (1 + l[2] / 100); }); return { cost: c, price: q }; }
 function core(level, a) {
   var hrs = 0;
-  rows.forEach(function (r) {
+  if (S.scope.clean) rows.forEach(function (r) {
     var sqm = a * r.p / 100;
     hrs += sqm / (CFG['sp_' + r.s] * (r.c === 'severe' ? CFG.severe : 1) * CFG['lv_' + level]);
   });
-  var perDay = CFG.ab * (CFG.shift - CFG.rig) * CFG.hf;
+  else hrs = a / CFG.sp_inspect; // inspection-only job: charged; with cleaning it is free of charge
+  var perDay = Math.max(1, S.ab) * (CFG.shift - CFG.rig) * CFG.hf;
   var days = Math.max(1, Math.ceil(hrs / perDay - 1e-9));
   var daysHi = Math.ceil(days * (1 + CFG.range / 100));
-  var daily = CFG.ab * (CFG.salAb + CFG.rope + CFG.meal) + CFG.he * (CFG.salHe + CFG.meal) + CFG.mgmt + CFG.transport + CFG.other + CFG.insYr / 360;
-  var cost = function (dd) { return dd * daily + CFG.tools + CFG.chem * a; };
-  var price = function (dd) { return cost(dd) / (1 - CFG.margin / 100); };
-  return { days: days, daysHi: daysHi, lo: r500(price(days)), hi: r500(price(daysHi)), cost: cost(days) };
+  var low = sumLines(costLines(days)), high = sumLines(costLines(daysHi));
+  return { days: days, daysHi: daysHi, lo: r100(low.price), hi: r100(high.price), cost: low.cost, exact: low.price };
 }
 
 function calc() {
@@ -432,9 +500,11 @@ function calc() {
   $('pctMsg').innerHTML = tot === 100 ? '' : '<div class="msg warn">Surfaces must add up to 100%. Now ' + tot + '%.</div>';
   $('levelHint').textContent = LEVEL[S.level][1];
 
+  drawCrew(); drawItems();
+  $('scopeHint').textContent = S.scope.clean && S.scope.leak ? 'Leak inspection is free of charge with cleaning.' : !S.scope.clean && S.scope.leak ? 'Inspection only: charged.' : '';
   R = null;
-  if (a <= 0 || tot !== 100) {
-    $('result').innerHTML = '<div class="msg info">' + (a <= 0 ? 'Fill in the building size in step 2 to see the estimate.' : 'Fix the surface percentages in step 3.') + '</div>';
+  if (a <= 0 || tot !== 100 || !(S.scope.clean || S.scope.leak)) {
+    $('result').innerHTML = '<div class="msg info">' + (!(S.scope.clean || S.scope.leak) ? 'Choose the scope in step 3.' : a <= 0 ? 'Fill in the building size in step 2 to see the estimate.' : 'Fix the surface percentages in step 3.') + '</div>';
     $('fit').innerHTML = ''; $('fb').hidden = true; return;
   }
   R = core(S.level, a); R.area = a;
@@ -446,8 +516,8 @@ function calc() {
   else if (R.lo <= bud) bt = tile('warn', 'Client budget', 'Tight', rm(bud) + ' is inside the range');
   else bt = tile('bad', 'Client budget', 'Over', rm(bud) + ' is below the range');
   $('result').innerHTML = '<div class="tiles">' +
-    tile('main wide', 'Indicative price · before SST', 'RM ' + kk(R.lo) + ' – ' + kk(R.hi), rm(R.lo) + ' to ' + rm(R.hi) + ' · ' + LEVEL[S.level][0] + ' level') +
-    tile('', 'Working days', R.days + '–' + R.daysHi, CFG.ab + ' abseilers + ' + CFG.he + ' helper') +
+    tile('main wide', 'Indicative price · before SST', 'RM ' + kk(R.lo) + ' – ' + kk(R.hi), rm(R.lo) + ' to ' + rm(R.hi) + ' · ' + (S.scope.clean ? LEVEL[S.level][0] + ' level' : 'Inspection only')) +
+    tile('', 'Working days', R.days + '–' + R.daysHi, crewText()) +
     tile(S.typical ? 'warn' : '', 'Façade area', Math.round(a).toLocaleString('en-MY') + ' sqm', S.mode === 'known' ? 'Given' : S.typical ? 'Typical size, measure to confirm' : 'Measured') +
     bt.replace('class="tile ', 'class="tile wide ') + '</div>' +
     '<div class="msg warn">Site estimate only. The coordinator confirms the quotation after HSE and site review.</div>';
@@ -465,6 +535,48 @@ function calc() {
   $('fbt').innerHTML = '<b>' + R.days + '–' + R.daysHi + ' days</b> · ' + rm(R.lo) + '–' + Math.round(R.hi / 1000) + 'k';
   $('fb').hidden = false;
 }
+
+// ---------- crew, scope and items ----------
+function crewText() { return (S.ab + S.he) + ' pax + ' + S.sup + ' supervisor'; }
+function scopeText() {
+  var glass = rows.every(function (r) { return r.s === 'glass'; }) ? 'Glass' : 'Façade';
+  if (S.scope.clean && S.scope.leak) return 'External ' + glass + ' Cleaning & Leaking Inspection';
+  return S.scope.clean ? 'External ' + glass + ' Cleaning' : 'Leaking Inspection';
+}
+function drawCrew() {
+  $('crew').innerHTML = [['ab', 'Abseilers', 'do the cleaning; more = fewer days'], ['he', 'Helpers', 'top / ground support'], ['sup', 'Supervisors', 'first one is in management cost']].map(function (c) {
+    return '<div class="crow"><div><b>' + c[1] + '</b><div class="hint" style="margin:0">' + c[2] + '</div></div><div class="st"><button data-c="' + c[0] + '" data-d="-1" aria-label="Fewer ' + c[1] + '">−</button><b>' + S[c[0]] + '</b><button data-c="' + c[0] + '" data-d="1" aria-label="More ' + c[1] + '">+</button></div></div>';
+  }).join('');
+  $('crew').innerHTML += '<div class="crow"><div><b>Rope access gear</b><div class="hint" style="margin:0">RM' + CFG.rope + ' per abseiler per day. Turn off for scaffolding or skylift-only jobs.</div></div><div class="seg" style="flex:none"><button data-rope="1"' + (S.rope ? ' class="on"' : '') + '>On</button><button data-rope="0"' + (S.rope ? '' : ' class="on"') + '>Off</button></div></div>';
+  document.querySelectorAll('#scopeSeg button').forEach(function (b) { b.classList.toggle('on', !!S.scope[b.dataset.sc]); });
+}
+function itemLine(i) { var q = +i.q || 0; return i.u === 'lot' ? i.n + ' = RM' + Math.round(q * (+i.p || 0)).toLocaleString('en-MY') : i.n + ' = ' + q + ' ' + i.u + (q === 1 ? '' : 's'); }
+function drawItems() {
+  var box = $('items');
+  if (box.contains(document.activeElement)) { updItemTotals(); return; }
+  box.innerHTML = S.items.length ? '<div class="it hint" style="margin:0"><span>Item</span><span>Qty</span><span>Unit</span><span>RM each</span><span></span></div>' + S.items.map(function (i, n) {
+    return '<div class="it" data-n="' + n + '"><input data-f="n" value="' + esc(i.n) + '" aria-label="Item"><input data-f="q" type="number" inputmode="decimal" min="0" value="' + i.q + '" aria-label="Quantity" placeholder="Qty"><input data-f="u" value="' + esc(i.u) + '" aria-label="Unit" placeholder="Unit"><input data-f="p" type="number" inputmode="decimal" min="0" value="' + i.p + '" aria-label="RM each" placeholder="RM each"><button class="lnk" data-rm="' + n + '" aria-label="Remove">✕</button></div>';
+  }).join('') : '<div class="hint">No items. Add chemicals, equipment, tools or transport below.</div>';
+  updItemTotals();
+}
+function updItemTotals() {
+  var missing = S.items.filter(function (i) { return +i.q > 0 && !(+i.p > 0); }).map(function (i) { return i.n; });
+  $('itemMsg').innerHTML = '<div class="hint">Items total: <b>' + rm(itemsTotal()) + '</b></div>' + (missing.length ? '<div class="msg warn">Enter RM each for: ' + esc(missing.join(', ')) + '. Until then they cost RM 0.</div>' : '');
+}
+$('addItem').innerHTML = ITEMS.map(function (t, i) { return '<button data-add="' + i + '">+ ' + t[0] + '</button>'; }).join('');
+$('addItem').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.items.push(newItem(+b.dataset.add)); drawItems(); calc(); });
+$('items').addEventListener('input', function (e) {
+  var r = e.target.closest('.it'); if (!r || !e.target.dataset.f) return;
+  var it = S.items[+r.dataset.n], f = e.target.dataset.f; it[f] = (f === 'q' || f === 'p') ? (parseFloat(e.target.value) || 0) : e.target.value; calc();
+});
+$('items').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; S.items.splice(+b.dataset.rm, 1); drawItems(); calc(); });
+$('crew').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rope) { S.rope = b.dataset.rope === '1'; calc(); return; }
+  var k = b.dataset.c;
+  S[k] = Math.max(k === 'he' ? 0 : 1, Math.min(12, S[k] + +b.dataset.d)); calc();
+});
+$('scopeSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.scope[b.dataset.sc] = !S.scope[b.dataset.sc]; calc(); });
 
 // ---------- drawing ----------
 function drawRows() {
@@ -516,11 +628,11 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) {
   var k = e.target.dataset.cfg;
-  if (k) { var v = parseFloat(e.target.value); if (isFinite(v) && v > 0) CFG[k] = v; }
+  if (k) { var v = parseFloat(e.target.value); if (isFinite(v) && v >= 0) CFG[k] = v; }
   if (e.target.id === 'staff' || e.target.id === 'staffTitle' || e.target.id === 'staffPhone') store('se_' + e.target.id, e.target.value);
   if (e.target.id === 'w' || e.target.id === 'd') S.typical = false;
   if (e.target.id === 'proj' || e.target.id === 'loc') updMaps();
-  if (!e.target.closest('#rows')) calc();
+  if (!e.target.closest('#rows')) { calc(); if (k) drawCostTable(); }
 });
 $('rows').addEventListener('input', function (e) {
   var r = rows[+e.target.closest('.row').dataset.i];
@@ -564,21 +676,42 @@ function shrink(f) {
 function summary() {
   var v = function (id) { return $(id).value.trim(); };
   var L = [];
-  L.push('SITE ESTIMATE – ' + (v('proj') || 'Unnamed building') + (v('loc') ? ', ' + v('loc') : ''));
-  L.push('Ref ' + ref + ' · ' + new Date().toLocaleDateString('en-MY') + (v('staff') ? ' · by ' + v('staff') : ''));
+  L.push('Quotation For ' + (v('proj') || 'Unnamed building') + (v('loc') ? ', ' + v('loc') : ''));
+  L.push(scopeText() + (S.scope.clean && S.scope.leak ? ' (inspection FOC)' : ''));
+  if (R) L.push('Total Days = ' + R.days + '–' + R.daysHi + ' hari');
+  L.push('Manpower = ' + (S.ab + S.he) + 'pax + ' + S.sup + 'supervisor');
+  L.push('Method = ' + (S.rope ? 'Rope Access' : S.items.filter(function (i) { return i.k === 'equip' && +i.q > 0; }).map(function (i) { return i.n; }).join(', ') || '—'));
+  S.items.forEach(function (i) { if (+i.q > 0) L.push(itemLine(i)); });
   if (R) {
     var size = S.mode === 'known' ? 'given (BQ/client)' : Math.max(1, num('towers')) + ' tower(s) · ' + num('floors') + ' floors · ' + (S.fh === 'other' ? num('fhOther') : S.fh) + ' m · ' + num('w') + ' × ' + num('d') + ' m' + (num('ded') ? ' · less ' + num('ded') + '%' : '') + (S.typical ? ' · TYPICAL SIZE, NOT MEASURED' : '');
-    L.push('Area: ' + Math.round(R.area).toLocaleString('en-MY') + ' sqm (' + size + ')');
-    L.push('Surfaces: ' + rows.map(function (r) { return SURF[r.s] + ' ' + r.p + '% (' + (r.c === 'severe' ? 'Severe' : 'Normal') + ')'; }).join(', '));
-    L.push('Level: ' + LEVEL[S.level][0]);
-    L.push('Est. ' + R.days + '–' + R.daysHi + ' working days · ' + CFG.ab + ' abseilers + ' + CFG.he + ' helper + supervisor');
-    L.push('Indicative price: ' + rm(R.lo) + ' – ' + rm(R.hi) + ' (before SST)');
-  } else L.push('Estimate incomplete: size or surfaces missing.');
+    L.push('Area = ' + Math.round(R.area).toLocaleString('en-MY') + ' sqm (' + size + ')');
+    L.push('Surfaces = ' + rows.map(function (r) { return SURF[r.s] + ' ' + r.p + '% (' + (r.c === 'severe' ? 'Severe' : 'Normal') + ')'; }).join(', '));
+    if (S.scope.clean) L.push('Cleaning level = ' + LEVEL[S.level][0]);
+    L.push('Est. price = ' + rm(R.lo) + ' – ' + rm(R.hi) + ' (before SST)');
+  } else L.push('Estimate incomplete: size, surfaces or scope missing.');
+  if (R) {
+    var q = function (n) { var it = S.items.filter(function (i) { return i.n === n; }); return it.reduce(function (t, i) { return t + (+i.q || 0); }, 0); };
+    var lump = function (n) { return S.items.filter(function (i) { return i.n === n; }).reduce(function (t, i) { return t + (+i.q || 0) * (+i.p || 0); }, 0); };
+    L.push('');
+    L.push('— For costing sheet —');
+    L.push('Total Days = ' + R.days + ' (From Calculator; up to ' + R.daysHi + ')');
+    L.push('Manpower (pax) = ' + S.ab + ' · Helper = ' + S.he + ' · Supervisor = ' + S.sup);
+    L.push('Skylift 25m = ' + q('Skylift 25m') + ' days · Skylift 20m = ' + q('Skylift 20m') + ' days');
+    L.push('Accommodation = ' + q('Accommodation') + ' nights' + (lump('Accommodation') ? ' (RM' + lump('Accommodation') + ')' : ''));
+    L.push('Rope Access = ' + (S.rope ? 'Yes' : 'No') + ' · Scaffolding = ' + (q('Scaffolding 4.5 steps') ? q('Scaffolding 4.5 steps') + ' days' : 'No'));
+    L.push('Power Lemon = ' + q('Power Lemon') + ' · Oilift = ' + q('Oilift') + ' · Impacto = ' + q('Impacto'));
+    L.push('Cleaning Tools = RM' + lump('Cleaning Tools') + ' · Transport = RM' + lump('Transport') + ' · Reports = RM' + lump('Reports & Paper Work'));
+    var extra = S.items.filter(function (i) { return ['Power Lemon', 'Oilift', 'Impacto', 'Skylift 25m', 'Skylift 20m', 'Accommodation', 'Scaffolding 4.5 steps', 'Cleaning Tools', 'Transport', 'Reports & Paper Work'].indexOf(i.n) < 0 && +i.q > 0; });
+    if (extra.length) L.push('Other: ' + extra.map(itemLine).join(' · '));
+    L.push('App costing at ' + R.days + ' days: cost ' + rm2(R.cost) + ' · quoted ' + rm2(R.exact) + ' (' + Math.round((R.exact - R.cost) / R.exact * 1000) / 10 + '% margin)');
+  }
+  L.push('');
+  L.push('Ref ' + ref + ' · ' + new Date().toLocaleDateString('en-MY') + (v('staff') ? ' · by ' + v('staff') : ''));
   if (num('budget')) L.push('Client budget: ' + rm(num('budget')));
   var ck = CHECKS.filter(function (c) { return S[c[0]]; }).map(function (c) { return c[1] + ': ' + S[c[0]]; });
   if (ck.length) L.push(ck.join(' · '));
   if (v('hours')) L.push('Working hours: ' + v('hours'));
-  if (v('cname') || v('cphone')) L.push('Contact: ' + [v('cname'), v('cphone')].filter(Boolean).join(' '));
+  if (v('cmgmt') || v('cname') || v('cphone')) L.push('Contact: ' + [v('cmgmt'), v('cname'), v('cphone')].filter(Boolean).join(' · '));
   if (v('notes')) L.push('Notes: ' + v('notes'));
   if (photos.length) L.push('Photos: ' + photos.length + ' attached');
   return L.join('\n');
@@ -646,15 +779,17 @@ $('save').onclick = function () { $('actMsg').textContent = saveDraft() ? 'Saved
 function csvCell(v) { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function toCSV(a) {
   var H = ['ref', 'date', 'staff', 'building', 'client_company', 'location', 'contact', 'phone', 'size_mode', 'building_type', 'size_source', 'towers', 'floors', 'floor_h_m', 'width_m', 'depth_m', 'not_cleaned_pct', 'area_sqm',
-    'surfaces', 'level', 'abseilers', 'helpers', 'est_days_low', 'est_days_high', 'est_cost_rm', 'price_low_rm', 'price_high_rm', 'client_budget_rm',
+    'scope', 'surfaces', 'level', 'abseilers', 'helpers', 'supervisors', 'items', 'est_days_low', 'est_days_high', 'est_cost_rm', 'price_low_rm', 'price_high_rm', 'client_budget_rm',
     'roof_anchors', 'gondola_bmu', 'weekend_work', 'traffic_control', 'working_hours', 'notes', 'outcome', 'po_value_rm', 'actual_days', 'actual_cost_rm',
-    'speeds_glass_panel_mixed_concrete_louvers', 'level_factors_detailed_budget', 'severe_factor', 'margin_pct'];
+    'speeds_glass_panel_mixed_concrete_louvers', 'level_factors_detailed_budget', 'severe_factor', 'abseiler_rate_rm'];
   return [H.join(',')].concat(a.map(function (x) {
     var f = x.f, s = x.S, o = x.out || {}, c = x.cfg || {}, k = x.act || {};
     return [x.ref, new Date(x.t).toISOString().slice(0, 10), x.staff, f.proj, f.cmgmt, f.loc, f.cname, f.cphone, s.mode, s.btype ? TYPES[s.btype][0] : '', s.mode === 'known' ? 'given' : s.typical ? 'typical' : 'measured', f.towers, f.floors, s.fh === 'other' ? f.fhOther : s.fh, f.w, f.d, f.ded, o.area,
-      x.rows.map(function (r) { return r.s + ' ' + r.p + '% ' + r.c; }).join('; '), s.level, c.ab, c.he, o.days, o.daysHi, o.cost, o.lo, o.hi, f.budget,
+      s.scope ? [s.scope.clean ? 'cleaning' : '', s.scope.leak ? 'leak inspection' : ''].filter(Boolean).join(' + ') : 'cleaning',
+      x.rows.map(function (r) { return r.s + ' ' + r.p + '% ' + r.c; }).join('; '), s.level, s.ab || c.ab, s.he != null ? s.he : c.he, s.sup || 1,
+      (s.items || []).map(function (i) { return i.n + ' ' + i.q + ' ' + i.u + ' @' + i.p; }).join('; '), o.days, o.daysHi, o.cost, o.lo, o.hi, f.budget,
       s.anchors, s.bmu, s.weekend, s.traffic, f.hours, f.notes, k.outcome, k.po, k.days, k.cost,
-      [c.sp_glass, c.sp_panel, c.sp_mixed, c.sp_concrete, c.sp_louvers].join('/'), [c.lv_detailed, c.lv_budget].join('/'), c.severe, c.margin].map(csvCell).join(',');
+      [c.sp_glass, c.sp_panel, c.sp_mixed, c.sp_concrete, c.sp_louvers].join('/'), [c.lv_detailed, c.lv_budget].join('/'), c.severe, c.rAb].map(csvCell).join(',');
   })).join('\r\n');
 }
 $('export').onclick = function () {
@@ -666,6 +801,9 @@ $('export').onclick = function () {
 function load(x) {
   FIELDS.forEach(function (id) { $(id).value = x.f[id] || ''; });
   S = JSON.parse(JSON.stringify(x.S)); rows = JSON.parse(JSON.stringify(x.rows)); ref = x.ref; photos = [];
+  // estimates saved before crew/scope/items existed
+  S.scope = S.scope || { clean: true, leak: false }; S.ab = S.ab || CFG.ab; S.he = S.he != null ? S.he : CFG.he; S.sup = S.sup || 1; S.items = S.items || []; if (S.rope == null) S.rope = true;
+  S.items.forEach(function (i) { if (i.m == null) i.m = 25; });
   $('ref').textContent = ref; drawRows(); drawThumbs(); syncSegs(); updMaps(); calc(); showTab('estimate');
 }
 $('new').onclick = function () {
@@ -717,16 +855,16 @@ function quoteHTML() {
     '<div><b>Ref No.: ' + esc(q.refNo) + '</b><br><b>Date: ' + q.date + '</b></div><br>' +
     '<div><b>' + esc(q.bld) + '</b>' + (q.mgmt ? '<br>' + esc(q.mgmt) : '') + (q.loc ? '<br>' + esc(q.loc) : '') + '</div>' +
     (q.attn ? '<p>ATTN TO: ' + esc(q.attn) + '</p>' : '') +
-    '<div class="subj">SUBJECT- SUBMISSION OF BUDGETARY QUOTATION – HIGHRISE FAÇADE CLEANING AT ' + esc(q.bld) + (q.loc ? ' – ' + esc(q.loc.toUpperCase()) : '') + '</div>' +
-    '<p>First of all, we hereby wish to take this opportunity to extend our sincere appreciation for allowing Gigaway Concept Sdn Bhd to prepare and submit our budgetary quotation for Highrise Façade Cleaning at ' + esc(q.bld) + ' as shown below;</p>' +
+    '<div class="subj">SUBJECT- SUBMISSION OF BUDGETARY QUOTATION – ' + esc(scopeText().toUpperCase()) + ' AT ' + esc(q.bld) + (q.loc ? ' – ' + esc(q.loc.toUpperCase()) : '') + '</div>' +
+    '<p>First of all, we hereby wish to take this opportunity to extend our sincere appreciation for allowing Gigaway Concept Sdn Bhd to prepare and submit our budgetary quotation for ' + esc(scopeText()) + ' at ' + esc(q.bld) + ' as shown below;</p>' +
     '<h3>Pricing schedule :</h3><table>' +
-    row('Job Scope', 'To provide for Highrise Façade Cleaning<br>Approx. ' + q.area + ' sqm' + (q.size ? ' · ' + q.size : '') + '<br>' + esc(q.surfaces)) +
-    row('Cleaning Standard', LEVEL[S.level][0] + (S.level === 'budget' ? ' (single pass; finish standard to be agreed in writing)' : S.level === 'detailed' ? ' (additional passes, frames and edges by hand)' : '')) +
-    row('Equipment Applied', '<b>Rope Access</b>') +
+    row('Job Scope', 'To provide for ' + esc(scopeText()) + (S.scope.clean && S.scope.leak ? ' <i>(Leaking Inspection free of charge)</i>' : '') + '<br>Approx. ' + q.area + ' sqm' + (q.size ? ' · ' + q.size : '') + '<br>' + esc(q.surfaces)) +
+    (S.scope.clean ? row('Cleaning Standard', LEVEL[S.level][0] + (S.level === 'budget' ? ' (single pass; finish standard to be agreed in writing)' : S.level === 'detailed' ? ' (additional passes, frames and edges by hand)' : '')) : '') +
+    row('Equipment Applied', '<b>' + ['Rope Access'].concat(S.items.filter(function (i) { return i.k === 'equip' && +i.q > 0; }).map(function (i) { return esc(i.n); })).join(', ') + '</b>') +
     row('Scope of Supply', '<b>Labour, Wet &amp; Dry-Cleaning Tools, Chemicals</b><br><i>* Method of statement will be provided once receive official Purchase Order</i>') +
-    row('Manpower', (CFG.ab + CFG.he) + ' Pax + 1 Supervisor') +
+    row('Manpower', (S.ab + S.he) + ' Pax + ' + S.sup + ' Supervisor') +
     row('Estimated Duration', R.days + ' – ' + R.daysHi + ' working days (excluding weather delays)') +
-    row('Costing', rm2(q.lo) + ' – ' + rm2(q.hi)) +
+    row('Quoted Price', rm2(q.lo) + ' – ' + rm2(q.hi)) +
     row('SST' + CFG.sst + '%', rm2(q.sLo) + ' – ' + rm2(q.sHi)) +
     row('Total Cost', rm2(q.tLo) + ' – ' + rm2(q.tHi), true) + '</table>' +
     '<div class="budg">Budgetary quotation for planning purposes. Not a final offer.</div>' +
@@ -737,11 +875,11 @@ function quoteHTML() {
 function quoteText() {
   var q = quoteData();
   return ['BUDGETARY QUOTATION – Gigaway Concept Sdn Bhd', 'Ref: ' + q.refNo + ' · ' + q.date, '',
-    'Highrise façade cleaning at ' + q.bld + (q.loc ? ', ' + q.loc : ''),
-    'Approx. ' + q.area + ' sqm' + (q.size ? ' · ' + q.size : '') + ' · rope access',
-    'Cleaning standard: ' + LEVEL[S.level][0],
+    scopeText() + ' at ' + q.bld + (q.loc ? ', ' + q.loc : '') + (S.scope.clean && S.scope.leak ? ' (leak inspection free of charge)' : ''),
+    'Approx. ' + q.area + ' sqm' + (q.size ? ' · ' + q.size : '') + ' · ' + ['rope access'].concat(S.items.filter(function (i) { return i.k === 'equip' && +i.q > 0; }).map(function (i) { return i.n; })).join(', '),
+    'Manpower: ' + crewText() + (S.scope.clean ? ' · Cleaning standard: ' + LEVEL[S.level][0] : ''),
     'Estimated duration: ' + R.days + '–' + R.daysHi + ' working days', '',
-    'Costing: ' + rm2(q.lo) + ' – ' + rm2(q.hi),
+    'Quoted price: ' + rm2(q.lo) + ' – ' + rm2(q.hi),
     'SST ' + CFG.sst + '%: ' + rm2(q.sLo) + ' – ' + rm2(q.sHi),
     'Total: ' + rm2(q.tLo) + ' – ' + rm2(q.tHi), '',
     'Budgetary quotation, subject to site survey and our official quotation. Valid 3 months.',
@@ -772,6 +910,7 @@ function showTab(t) {
   document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
   document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== t; });
   if (t === 'overview') drawOverview();
+  if (t === 'rates') drawCostTable();
   window.scrollTo({ top: 0 });
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
@@ -800,13 +939,13 @@ function drawOverview() {
   var groups = {};
   a.forEach(function (x) {
     var ad = parseFloat(x.act && x.act.days); if (!(ad > 0)) return;
-    var main = x.rows.slice().sort(function (p, q) { return q.p - p.p; })[0].s;
+    var main = x.S.scope && !x.S.scope.clean ? 'inspect' : x.rows.slice().sort(function (p, q) { return q.p - p.p; })[0].s;
     (groups[main] = groups[main] || []).push(ad / x.out.days - 1);
   });
   var keys = Object.keys(groups);
   $('ovAcc').innerHTML = keys.length ? '<table><tr><th>Main surface</th><th class="n">Jobs</th><th class="n">Actual vs estimate</th></tr>' + keys.map(function (k) {
     var g = groups[k], avg = g.reduce(function (s, v) { return s + v; }, 0) / g.length, pct = Math.round(avg * 100);
-    return '<tr><td>' + SURF[k] + '</td><td class="n">' + g.length + '</td><td class="n" style="color:' + (Math.abs(pct) <= 10 ? 'var(--ok)' : 'var(--wn)') + '">' + (pct > 0 ? '+' : '') + pct + '%</td></tr>';
+    return '<tr><td>' + (SURF[k] || 'Leak inspection only') + '</td><td class="n">' + g.length + '</td><td class="n" style="color:' + (Math.abs(pct) <= 10 ? 'var(--ok)' : 'var(--wn)') + '">' + (pct > 0 ? '+' : '') + pct + '%</td></tr>';
   }).join('') + '</table>' : '<div class="hint">No actual days entered yet. Fill them in under Saved after each job.</div>';
 
   var by = {};
